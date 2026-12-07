@@ -1162,12 +1162,6 @@
         return;
       }
 
-	const rawAudio = (info.audio_url || "").trim();
-const itemsAudio = rawAudio
-  ? rawAudio.split(/\||\n/).map((item) => item.trim()).filter(Boolean)
-  : [];
-const esListaAudio = itemsAudio.length > 1;
-
       const info = datosDias[dia];
       const tieneContenido = Boolean(info && (
         info.titulo || info.mensaje || info.foto_url || info.audio_url || info.encuesta_pregunta
@@ -1341,65 +1335,6 @@ const esListaAudio = itemsAudio.length > 1;
           cuerpo.appendChild(contenedorLista);
         }
       }
-
-	if (esListaAudio) {
-  const contenedorLista = document.createElement("div");
-  contenedorLista.className = "lista-vinilos";
-  const audiosEnDia = [];
-
-  itemsAudio.forEach((item, idx) => {
-    const partes = item.split("::");
-    const nombreCancion = partes.length > 1 ? partes[0].trim() : `Canción ${idx + 1}`;
-    const urlAudio = (partes.length > 1 ? partes[1] : partes[0]).trim();
-
-    const fila = document.createElement("div");
-    fila.className = "fila-vinilo";
-    fila.innerHTML = `
-      <div class="vinilo-mini"></div>
-      <div class="fila-vinilo-info">
-        <div class="fila-vinilo-titulo">🎵 ${nombreCancion}</div>
-      </div>
-      <button type="button" class="fila-vinilo-btn">▶ Play</button>
-    `;
-
-    const audio = new Audio(urlAudio);
-    const disco = fila.querySelector(".vinilo-mini");
-    const boton = fila.querySelector(".fila-vinilo-btn");
-
-    audiosEnDia.push({ audio, disco, boton });
-
-    boton.addEventListener("click", () => {
-      audiosEnDia.forEach((otro) => {
-        if (otro.audio !== audio) {
-          otro.audio.pause();
-          otro.disco.classList.remove("girando");
-          otro.boton.textContent = "▶ Play";
-        }
-      });
-
-      if (audio.paused) {
-        audio.play().catch((err) => {
-          console.error("Error al reproducir:", urlAudio, err);
-        });
-        disco.classList.add("girando");
-        boton.textContent = "❚❚ Pausa";
-      } else {
-        audio.pause();
-        disco.classList.remove("girando");
-        boton.textContent = "▶ Play";
-      }
-    });
-
-    audio.addEventListener("ended", () => {
-      disco.classList.remove("girando");
-      boton.textContent = "▶ Play";
-    });
-
-    contenedorLista.appendChild(fila);
-  });
-
-  cuerpo.appendChild(contenedorLista);
-}
 
 	// Extra: Girasol animado usando la etiqueta oculta [girasol]
       const etiquetaGirasol = "[girasol]";
