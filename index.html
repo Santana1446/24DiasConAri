@@ -2,785 +2,1662 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>24 Días con Ari</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Te Adoro Preciosa - Calendario de Adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #12090c;
-      --surface: #1f1016;
-      --surface-2: #2c161f;
-      --accent: #e11d48;
-      --accent-soft: rgba(225, 29, 72, 0.18);
-      --gold: #fbbf24;
-      --text: #fff1f2;
-      --muted: #d6b2bc;
-      --ok: #22c55e;
-      --err: #fb7185;
-      --border: rgba(255, 241, 242, 0.12);
+      --rojo-oscuro: #4a0404;
+      --rojo-navidad: #8b0000;
+      --rojo-brillante: #c1121f;
+      --dorado: #f4d03f;
+      --dorado-suave: #fceabb;
+      --verde-pino: #145a32;
+      --crema: #fff8f0;
+      --texto-oscuro: #2c1810;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #2a0d17 0%, var(--bg) 65%);
-      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #9e0b0f 0%, #5c0306 55%, #2b0102 100%);
+      color: var(--crema);
       min-height: 100vh;
-      padding: 20px 14px 48px;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 50px;
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
+    /* Fondo decorativo con regalos y copos */
+    .decoracion-fondo {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
 
+    .item-flotante {
+      position: absolute;
+      opacity: 0.16;
+      animation: flotar 12s infinite ease-in-out;
+      user-select: none;
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-18px) rotate(8deg); }
+    }
+
+    .copo {
+      position: fixed;
+      top: -20px;
+      color: #ffffff;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 1;
+      animation: caer linear infinite;
+    }
+
+    @keyframes caer {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    /* Guirnalda de luces superior */
+    .luces-navidad {
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bombillo {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: parpadear 1.8s infinite alternate;
+    }
+
+    .bombillo:nth-child(odd) {
+      background: #ffd700;
+      box-shadow: 0 0 12px #ffd700, 0 0 20px #ffae00;
+    }
+
+    .bombillo:nth-child(even) {
+      background: #ff4d4d;
+      box-shadow: 0 0 12px #ff4d4d, 0 0 20px #ff0000;
+      animation-delay: 0.9s;
+    }
+
+    .bombillo:nth-child(3n) {
+      background: #2ecc71;
+      box-shadow: 0 0 12px #2ecc71, 0 0 20px #27ae60;
+      animation-delay: 0.4s;
+    }
+
+    @keyframes parpadear {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Encabezado principal */
     header {
       text-align: center;
-      margin-bottom: 20px;
+      padding: 22px 16px 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .subtitulo-top {
+      font-size: 0.78rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--dorado-suave);
+      margin-bottom: 4px;
+      font-weight: 600;
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 9vw, 4.3rem);
+      color: var(--dorado);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55), 0 0 20px rgba(244, 208, 63, 0.35);
+      line-height: 1.15;
+      margin-bottom: 8px;
     }
 
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
+    .descripcion-header {
+      font-size: 0.9rem;
+      color: #ffe8d6;
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.45;
+      opacity: 0.92;
     }
 
-    .status-bar {
-      margin: 14px auto 22px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    /* Contenedor de cuadrícula */
+    .contenedor {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      position: relative;
+      z-index: 2;
     }
 
-    .status-bar.error {
-      border-color: rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
-      background: rgba(159, 18, 57, 0.25);
-    }
-
-    .status-bar.ok {
-      border-color: rgba(34, 197, 94, 0.35);
-      color: #dcfce7;
-      background: rgba(21, 128, 61, 0.2);
-    }
-
-    button.btn-mini {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    button.btn-mini:hover {
-      border-color: var(--gold);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 12px;
-    }
-
-    .day-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 10px;
+    .estado-carga {
       text-align: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      padding: 18px 14px;
+      font-size: 0.9rem;
+      color: var(--dorado-suave);
+      background: rgba(43, 1, 2, 0.55);
+      border: 1px solid rgba(244, 208, 63, 0.25);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .grid-calendario {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-calendario {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    /* Tarjeta de cada día (estilo caja de regalo) */
+    .dia-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 102px;
-      color: var(--text);
-    }
-
-    .day-card:hover:not(:disabled) {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-      background: var(--surface-2);
-    }
-
-    .day-card.has-content {
-      border-color: rgba(251, 191, 36, 0.38);
-    }
-
-    .day-card.locked {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .day-num {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--gold);
-      line-height: 1.1;
-    }
-
-    .day-label {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.25;
-      max-width: 100%;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      border: 2px solid rgba(244, 208, 63, 0.55);
+      background: linear-gradient(145deg, #b31217 0%, #7a0609 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    .modal-backdrop {
+    /* Cinta dorada vertical y horizontal en cada caja */
+    .dia-card::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(244, 208, 63, 0.12), rgba(244, 208, 63, 0.28), rgba(244, 208, 63, 0.12));
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .dia-card::after {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(244, 208, 63, 0.12), rgba(244, 208, 63, 0.28), rgba(244, 208, 63, 0.12));
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .dia-card:active {
+      transform: scale(0.95);
+    }
+
+    @media (hover: hover) {
+      .dia-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(244, 208, 63, 0.35);
+      }
+    }
+
+    /* Días que aún no tienen contenido cargado */
+    .dia-card.pendiente {
+      background: linear-gradient(145deg, rgba(74, 4, 4, 0.72), rgba(43, 1, 2, 0.85));
+      border: 1.5px dashed rgba(244, 208, 63, 0.3);
+      opacity: 0.72;
+    }
+
+    /* Días ya abiertos por ella */
+    .dia-card.abierto {
+      background: linear-gradient(145deg, #1b6b3a 0%, #0e3f21 100%);
+      border-color: var(--dorado);
+    }
+
+    .numero-dia {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--dorado);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      z-index: 1;
+    }
+
+    .icono-estado {
+      font-size: 0.85rem;
+      margin-top: 4px;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    /* Modal / Ventana emergente del día */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(15, 2, 2, 0.82);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
+      animation: fadeIn 0.25s ease;
     }
 
-    .modal-backdrop.open {
+    .modal-overlay.activo {
       display: flex;
     }
 
-    .modal {
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-tarjeta {
+      background: var(--crema);
+      color: var(--texto-oscuro);
       width: 100%;
-      max-width: 540px;
+      max-width: 460px;
       max-height: 88vh;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border-radius: 22px;
+      border: 3px solid var(--dorado);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      position: relative;
+      animation: subirTarjeta 0.28s ease;
     }
 
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 12px;
+    @keyframes subirTarjeta {
+      from { transform: translateY(25px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    .modal-title {
-      margin: 0;
+    .modal-header {
+      background: linear-gradient(135deg, #9e0b0f, #6e0407);
+      color: var(--crema);
+      padding: 18px 46px 18px 20px;
+      position: relative;
+      border-bottom: 2px solid var(--dorado);
+    }
+
+    .modal-etiqueta {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--dorado);
+      font-weight: 600;
+    }
+
+    .modal-titulo {
       font-size: 1.25rem;
-      color: var(--gold);
+      font-weight: 700;
+      margin-top: 2px;
+      line-height: 1.3;
     }
 
-    .close-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      width: 34px;
-      height: 34px;
+    .btn-cerrar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--dorado);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--dorado);
       font-size: 1.1rem;
+      font-weight: bold;
       cursor: pointer;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .mensaje {
+    .modal-cuerpo {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mensaje-texto {
+      font-size: 0.96rem;
+      line-height: 1.6;
       white-space: pre-line;
-      line-height: 1.55;
-      margin: 0 0 16px;
-      color: var(--text);
+      color: #3a2016;
     }
 
-    .media-box {
-      margin: 14px 0;
-    }
-
-    .media-box img {
+    /* Foto adaptada */
+    .contenedor-foto {
       width: 100%;
-      max-height: 340px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #e6ccb2;
+      background: #f5ebe0;
+    }
+
+    .contenedor-foto img {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
       object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
       display: block;
     }
 
-    .media-box audio {
+    /* Reproductor de audio estilo Vinilo Navideño */
+    .contenedor-audio {
+      background: linear-gradient(145deg, #fff5eb, #fae1dd);
+      border: 2px solid #d4a373;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .audio-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #8b0000;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .vinilo-escena {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Lista de canciones con vinilos apilados */
+    .lista-vinilos {
       width: 100%;
-      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
     }
 
-    .survey-box {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+    .fila-vinilo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff8f0;
+      border: 1.5px solid #e6ccb2;
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      text-align: left;
     }
 
-    .survey-q {
+    .fila-vinilo .vinilo-mini {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #1f1f1f 18%, #b08968 20%, #141414 23%, #2b2b2b 55%, #141414 70%);
+      border: 2px solid #8b0000;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .fila-vinilo .vinilo-mini.girando {
+      animation: girarVinilo 2.8s linear infinite;
+    }
+
+    .fila-vinilo-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fila-vinilo-titulo {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #4a2210;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fila-vinilo-btn {
+      background: linear-gradient(135deg, #9e0b0f, #c1121f);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Brazo aguja decorativo */
+    .vinilo-aguja {
+      position: absolute;
+      top: -4px;
+      right: 4px;
+      width: 34px;
+      height: 6px;
+      background: linear-gradient(90deg, #b8860b, #f4d03f);
+      border-radius: 4px;
+      transform-origin: right center;
+      transform: rotate(-32deg);
+      transition: transform 0.4s ease;
+      z-index: 3;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .vinilo-escena.reproduciendo .vinilo-aguja {
+      transform: rotate(-12deg);
+    }
+
+    /* Disco de vinilo con surcos */
+    .disco-vinilo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #8b0000 0%, #8b0000 26%, #f4d03f 27%, #f4d03f 29%, transparent 30%),
+        repeating-radial-gradient(circle, #181818 0px, #181818 3px, #2b2b2b 4px, #181818 5px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #0f0f0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: girarVinilo 4.5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinilo-escena.reproduciendo .disco-vinilo {
+      animation-play-state: running;
+    }
+
+    /* Reflejo de luz sobre el vinilo */
+    .disco-vinilo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 45deg, transparent 0%, rgba(255,255,255,0.14) 15%, transparent 30%, transparent 50%, rgba(255,255,255,0.14) 65%, transparent 80%);
+      pointer-events: none;
+    }
+
+    /* Centro del disco */
+    .vinilo-centro {
+      width: 12px;
+      height: 12px;
+      background: #fff8f0;
+      border-radius: 50%;
+      border: 2px solid #5c0306;
+      z-index: 2;
+    }
+
+    @keyframes girarVinilo {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-vinilo-play {
+      background: linear-gradient(135deg, #9e0b0f, #c1121f);
+      color: #fff8f0;
+      border: 1.5px solid #f4d03f;
+      padding: 8px 20px;
+      border-radius: 25px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
       font-weight: 600;
-      margin: 0 0 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(158, 11, 15, 0.3);
+      transition: transform 0.15s ease;
     }
 
-    .survey-options {
+    .btn-vinilo-play:active {
+      transform: scale(0.95);
+    }
+
+    /* Ocultar el reproductor nativo pero mantenerlo funcional */
+    .audio-oculto {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Contenedor centrado de la sorpresa de chocolate */
+    .contenedor-chocolate {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px auto 4px;
+      background: linear-gradient(145deg, #fff5eb, #fae1dd);
+      border: 2px solid #d4a373;
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(139, 0, 0, 0.12);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Contenedor centrado de la sorpresa de girasol */
+    .contenedor-girasol {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px auto 4px;
+      background: linear-gradient(145deg, #fffdf2, #fef3c7);
+      border: 2px solid #eab308;
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(180, 120, 0, 0.14);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .girasol-titulo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #854d0e;
+      letter-spacing: 0.3px;
+      background: #fffbeb;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px dashed #eab308;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Flor de girasol con rotación suave y pausa */
+    .girasol-flor {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      animation: balanceoGirasol 3.6s ease-in-out infinite;
+    }
+
+    .girasol-flor.giro-especial {
+      animation: giroCortoGirasol 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .petalos-girasol {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .petalo {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      width: 22px;
+      height: 44px;
+      margin-left: -11px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 85%, #d97706 100%);
+      border-radius: 50% 50% 35% 35%;
+      transform-origin: 50% 50px;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55);
+    }
+
+    .petalo:nth-child(1)  { transform: rotate(0deg); }
+    .petalo:nth-child(2)  { transform: rotate(30deg); }
+    .petalo:nth-child(3)  { transform: rotate(60deg); }
+    .petalo:nth-child(4)  { transform: rotate(90deg); }
+    .petalo:nth-child(5)  { transform: rotate(120deg); }
+    .petalo:nth-child(6)  { transform: rotate(150deg); }
+    .petalo:nth-child(7)  { transform: rotate(180deg); }
+    .petalo:nth-child(8)  { transform: rotate(210deg); }
+    .petalo:nth-child(9)  { transform: rotate(240deg); }
+    .petalo:nth-child(10) { transform: rotate(270deg); }
+    .petalo:nth-child(11) { transform: rotate(300deg); }
+    .petalo:nth-child(12) { transform: rotate(330deg); }
+
+    .centro-girasol {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5c2c16, #2b1206);
+      border: 3px solid #ca8a04;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55), 0 3px 8px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fef08a;
+      font-size: 0.9rem;
+    }
+
+    .girasol-sub {
+      font-size: 0.8rem;
+      color: #854d0e;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Rota un poco, vuelve y se queda quieto un momento */
+    @keyframes balanceoGirasol {
+      0%, 55%, 100% {
+        transform: rotate(0deg) scale(1);
+      }
+      12% {
+        transform: rotate(14deg) scale(1.03);
+      }
+      26% {
+        transform: rotate(-11deg) scale(1.02);
+      }
+      38% {
+        transform: rotate(6deg) scale(1.01);
+      }
+      48% {
+        transform: rotate(0deg) scale(1);
+      }
+    }
+
+    /* Pequeño giro al tocarlo */
+    @keyframes giroCortoGirasol {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+      65% {
+        transform: rotate(28deg) scale(1.06);
+      }
+      100% {
+        transform: rotate(0deg) scale(1);
+      }
+    }
+
+    /* Etiqueta en una sola línea */
+    .chocolate-titulo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #8b0000;
+      letter-spacing: 0.3px;
+      background: #fff8f0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px dashed #d4a373;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Barra de chocolate centrada */
+    .barra-chocolate {
+      position: relative;
+      margin: 0 auto;
+      width: 96px;
+      height: 126px;
+      background: linear-gradient(135deg, #5c2c16, #3d1c0c);
+      border-radius: 12px;
+      padding: 8px;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      box-shadow: 0 8px 18px rgba(61, 28, 12, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.2);
+      animation: vibrarChocolate 2s ease-in-out infinite;
+    }
+
+    .barra-chocolate.canjeando {
+      animation: vibrarCanje 0.14s linear infinite;
+    }
+
+    .onza {
+      background: linear-gradient(145deg, #6e351a, #4a2210);
+      border-radius: 5px;
+      box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.25), inset -1px -1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .envoltura-chocolate {
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      right: -4px;
+      height: 58px;
+      background: linear-gradient(135deg, #9e0b0f, #c1121f);
+      border-top: 4px solid #f4d03f;
+      border-radius: 4px 4px 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .chocolate-sub {
+      font-size: 0.8rem;
+      color: #7f4f24;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .chocolate-canjeado-badge {
+      display: none;
+      background: linear-gradient(135deg, #1b6b3a, #2d9355);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(27, 107, 58, 0.25);
+    }
+
+    .contenedor-chocolate.canjeado .chocolate-canjeado-badge {
+      display: inline-block;
+    }
+
+    /* Confeti festivo */
+    .confeti-pieza {
+      position: fixed;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: caerConfeti 1.8s ease-out forwards;
+    }
+
+    @keyframes vibrarChocolate {
+      0%, 80%, 100% { transform: rotate(0deg) scale(1); }
+      83% { transform: rotate(-3deg) scale(1.03); }
+      87% { transform: rotate(3deg) scale(1.03); }
+      91% { transform: rotate(-2deg) scale(1.02); }
+      95% { transform: rotate(2deg) scale(1.02); }
+    }
+
+    @keyframes vibrarCanje {
+      0% { transform: translate(-2px, 1px) rotate(-3deg) scale(1.06); }
+      25% { transform: translate(2px, -1px) rotate(3deg) scale(1.06); }
+      50% { transform: translate(-2px, -1px) rotate(-3deg) scale(1.06); }
+      75% { transform: translate(2px, 1px) rotate(3deg) scale(1.06); }
+      100% { transform: translate(-2px, 1px) rotate(-2deg) scale(1.06); }
+    }
+
+    @keyframes caerConfeti {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    /* Encuesta interactiva */
+    .contenedor-encuesta {
+      background: #fdf6ec;
+      border: 1.5px solid #d4a373;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .encuesta-pregunta {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #7a0609;
+      margin-bottom: 10px;
+    }
+
+    .opciones-lista {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 12px;
     }
 
-    .opt-label {
+    .btn-opcion {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #c1121f;
+      background: #ffffff;
+      color: #7a0609;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      font-size: 0.92rem;
     }
 
-    .survey-text {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
-
-    .send-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
+    .btn-opcion.seleccionada {
+      background: #9e0b0f;
+      color: #ffffff;
+      border-color: #9e0b0f;
       font-weight: 600;
-      cursor: pointer;
-      width: 100%;
     }
 
-    .send-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .survey-msg {
+    .confirmacion-voto {
+      font-size: 0.78rem;
+      color: #145a32;
       margin-top: 8px;
-      font-size: 0.88rem;
-      color: #86efac;
-      min-height: 1.2em;
+      font-weight: 600;
+      display: none;
+    }
+
+    .confirmacion-voto.visible {
+      display: block;
+    }
+
+    /* Aviso cuando aún no toca abrir o no está cargado */
+    .aviso-bloqueado {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .aviso-bloqueado .emoji-grande {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+    }
+
+    .aviso-bloqueado p {
+      font-size: 0.95rem;
+      color: #5c3a21;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>24 Días con Ari</h1>
-      <p class="subtitle">Una sorpresa cada día de diciembre</p>
-    </header>
 
-    <div id="statusBar" class="status-bar">
-      <span id="statusText">Cargando sorpresas...</span>
-      <button type="button" class="btn-mini" id="reloadBtn">Reintentar</button>
-    </div>
+  <!-- Fondo con cajas de regalo y detalles navideños -->
+  <div class="decoracion-fondo" id="decoracionFondo"></div>
 
-    <main id="calendarGrid" class="grid" aria-label="Calendario de adviento"></main>
-  </div>
+  <!-- Luces superiores -->
+  <div class="luces-navidad" id="lucesNavidad"></div>
 
-  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal">
-      <div class="modal-top">
-        <h2 id="modalTitle" class="modal-title">Día</h2>
-        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Cerrar">✕</button>
+  <header>
+    <div class="subtitulo-top">24 Días Contigo</div>
+    <h1>Te Adoro Preciosa</h1>
+    <p class="descripcion-header">Abre una cajita cada día de diciembre para descubrir una sorpresa hecha especialmente para ti.</p>
+  </header>
+
+  <main class="contenedor">
+    <div class="estado-carga" id="estadoCarga">Cargando tus sorpresas navideñas... 🎄</div>
+    <div class="grid-calendario" id="gridCalendario"></div>
+  </main>
+
+  <!-- Ventana emergente para ver la sorpresa del día -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-tarjeta">
+      <div class="modal-header">
+        <div class="modal-etiqueta" id="modalEtiqueta">DÍA 1 DE DICIEMBRE</div>
+        <div class="modal-titulo" id="modalTitulo">Sorpresa</div>
+        <button class="btn-cerrar" id="btnCerrar" aria-label="Cerrar">✕</button>
       </div>
-      <p id="modalMessage" class="mensaje"></p>
-      <div id="modalMedia" class="media-box"></div>
-      <div id="modalSurvey" class="survey-box" style="display: none;"></div>
+      <div class="modal-cuerpo" id="modalCuerpo"></div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN PRINCIPAL
-    // 1. Pega aquí el enlace CSV publicado de la PESTAÑA del calendario (días 1-24).
-    // 2. Pega aquí la URL de tu Google Apps Script (/exec) para guardar encuestas.
-    // =========================================================================
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzIqHGTXXXa0JNwN2kEVD_hIFTJa_hMaGZzyw1EkakMeUFrav0qSQz1mL7qrnh8ymaGzL049TD8dOF/pub?gid=0&single=true&output=csv";
+    // Enlace CSV de tu Google Sheets (pestaña del calendario)
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzIqHGTXXXa0JNwN2kEVD_hIFTJa_hMaGZzyw1EkakMeUFrav0qSQz1mL7qrnh8ymaGzL049TD8dOF/pub?output=csv";
+
+    // Pega aquí la URL de tu Google Apps Script (/exec) para guardar respuestas de encuesta
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec";
 
-    // Pon en false si quieres probar días mayores al día actual de diciembre
+    // Cambiar a true si quieres que solo pueda abrir cada día cuando llegue esa fecha en diciembre
     const BLOQUEAR_DIAS_FUTUROS = true;
 
-    const CACHE_KEY = "calendario_ari_csv_cache_v1";
-    const SURVEY_CACHE_KEY = "calendario_ari_respuestas_v1";
+    const CACHE_CSV_KEY = "adviento_csv_cache_ari_v1";
+    let datosDias = {};
+    let audiosActivos = [];
 
-    const state = {
-      days: new Map(), // key: number (1..24), value: objeto del día
-      currentDay: null
-    };
+    const diasAbiertos = JSON.parse(localStorage.getItem("adviento_abiertos") || "[]");
+    const votosGuardados = JSON.parse(localStorage.getItem("adviento_votos") || "{}");
 
-    const els = {
-      grid: document.getElementById("calendarGrid"),
-      statusBar: document.getElementById("statusBar"),
-      statusText: document.getElementById("statusText"),
-      reloadBtn: document.getElementById("reloadBtn"),
-      backdrop: document.getElementById("modalBackdrop"),
-      closeModalBtn: document.getElementById("closeModalBtn"),
-      modalTitle: document.getElementById("modalTitle"),
-      modalMessage: document.getElementById("modalMessage"),
-      modalMedia: document.getElementById("modalMedia"),
-      modalSurvey: document.getElementById("modalSurvey")
-    };
-
-    function setStatus(msg, type = "") {
-      els.statusText.textContent = msg;
-      els.statusBar.className = "status-bar" + (type ? " " + type : "");
+    function guardarAbiertos() {
+      try {
+        localStorage.setItem("adviento_abiertos", JSON.stringify(diasAbiertos));
+      } catch (_) {}
     }
 
-    // Lector CSV robusto: soporta comillas, comas dentro de celdas y saltos de línea
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let cell = "";
-      let inQuotes = false;
+    function guardarVotos() {
+      try {
+        localStorage.setItem("adviento_votos", JSON.stringify(votosGuardados));
+      } catch (_) {}
+    }
 
-      const clean = text.replace(/^\uFEFF/, "");
+    // Generar luces y regalos decorativos de fondo
+    function iniciarDecoracion() {
+      const luces = document.getElementById("lucesNavidad");
+      const cantidadLuces = window.innerWidth < 500 ? 14 : 24;
+      for (let i = 0; i < cantidadLuces; i++) {
+        const foco = document.createElement("div");
+        foco.className = "bombillo";
+        luces.appendChild(foco);
+      }
 
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i];
-        const next = clean[i + 1];
+      const fondo = document.getElementById("decoracionFondo");
+      const iconosNavidad = ["🎁", "🎀", "🎄", "✨", "❄️", "🔔", "🧸"];
+      for (let i = 0; i < 22; i++) {
+        const span = document.createElement("span");
+        span.className = "item-flotante";
+        span.textContent = iconosNavidad[i % iconosNavidad.length];
+        span.style.left = `${(i * 19) % 95}%`;
+        span.style.top = `${(i * 23) % 92}%`;
+        span.style.fontSize = `${18 + (i % 4) * 8}px`;
+        span.style.animationDelay = `${(i % 6) * 1.5}s`;
+        fondo.appendChild(span);
+      }
 
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cell += '"';
+      // Nieve cayendo suavemente
+      for (let i = 0; i < 18; i++) {
+        const copo = document.createElement("div");
+        copo.className = "copo";
+        copo.textContent = "❄";
+        copo.style.left = `${Math.random() * 100}%`;
+        copo.style.fontSize = `${10 + Math.random() * 10}px`;
+        copo.style.animationDuration = `${7 + Math.random() * 8}s`;
+        copo.style.animationDelay = `${Math.random() * 6}s`;
+        document.body.appendChild(copo);
+      }
+    }
+
+    // Parseador CSV compatible con comillas y saltos de línea dentro de celdas
+    function parseCSV(texto) {
+      const filas = [];
+      let filaActual = [];
+      let valorActual = "";
+      let dentroComillas = false;
+      const limpio = (texto || "").replace(/^\uFEFF/, "");
+
+      for (let i = 0; i < limpio.length; i++) {
+        const char = limpio[i];
+        const siguiente = limpio[i + 1];
+
+        if (char === '"') {
+          if (dentroComillas && siguiente === '"') {
+            valorActual += '"';
             i++;
-          } else if (ch === '"') {
-            inQuotes = false;
           } else {
-            cell += ch;
+            dentroComillas = !dentroComillas;
           }
+        } else if (char === "," && !dentroComillas) {
+          filaActual.push(valorActual.trim());
+          valorActual = "";
+        } else if ((char === "\n" || (char === "\r" && siguiente === "\n")) && !dentroComillas) {
+          if (char === "\r") i++;
+          filaActual.push(valorActual.trim());
+          filas.push(filaActual);
+          filaActual = [];
+          valorActual = "";
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            row.push(cell);
-            cell = "";
-          } else if (ch === "\r" && next === "\n") {
-            row.push(cell);
-            rows.push(row);
-            row = [];
-            cell = "";
-            i++;
-          } else if (ch === "\n" || ch === "\r") {
-            row.push(cell);
-            rows.push(row);
-            row = [];
-            cell = "";
-          } else {
-            cell += ch;
+          valorActual += char;
+        }
+      }
+      if (valorActual.length > 0 || filaActual.length > 0) {
+        filaActual.push(valorActual.trim());
+        filas.push(filaActual);
+      }
+      return filas;
+    }
+
+    // Extraer ID de Google Drive si el enlace es de Drive
+    function obtenerIdDrive(url) {
+      if (!url) return null;
+      const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match1) return match1[1];
+      const match2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match2) return match2[1];
+      return null;
+    }
+
+    function formatearUrlImagen(url) {
+      if (!url) return "";
+      const limpio = url.trim();
+      const id = obtenerIdDrive(limpio);
+      if (id && limpio.includes("drive.google.com")) {
+        return `https://lh3.googleusercontent.com/d/${id}`;
+      }
+      return limpio;
+    }
+
+    function formatearUrlAudio(url) {
+      if (!url) return "";
+      const limpio = url.trim();
+      const id = obtenerIdDrive(limpio);
+      if (id && limpio.includes("drive.google.com")) {
+        return `https://docs.google.com/uc?export=download&id=${id}`;
+      }
+      return limpio;
+    }
+
+    function construirMapaDesdeTexto(texto) {
+      const mapa = {};
+      const filas = parseCSV(texto);
+      if (filas.length > 1) {
+        const encabezados = filas[0].map(h => h.toLowerCase().trim());
+        for (let i = 1; i < filas.length; i++) {
+          const fila = filas[i];
+          if (!fila || fila.every(c => !c || !c.trim())) continue;
+          const obj = {};
+          encabezados.forEach((col, idx) => {
+            obj[col] = (fila[idx] || "").trim();
+          });
+          const matchDia = (obj.dia || "").match(/\d+/);
+          const numDia = matchDia ? parseInt(matchDia[0], 10) : NaN;
+          if (numDia >= 1 && numDia <= 24) {
+            mapa[numDia] = obj;
           }
         }
       }
-
-      if (cell.length > 0 || row.length > 0) {
-        row.push(cell);
-        rows.push(row);
-      }
-
-      return rows;
+      return mapa;
     }
 
-    // Convierte enlaces de Google Drive (/file/d/ID/view o ?id=ID) a enlace directo de imagen
-    function normalizeMediaUrl(rawUrl, kind = "image") {
-      if (!rawUrl) return "";
-      const url = rawUrl.trim();
-      if (!url) return "";
-
-      const driveMatch =
-        url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-        url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-
-      if (driveMatch && url.includes("drive.google.com")) {
-        const id = driveMatch[1];
-        return kind === "audio"
-          ? `https://docs.google.com/uc?export=download&id=${id}`
-          : `https://lh3.googleusercontent.com/d/${id}`;
-      }
-
-      return url;
-    }
-
-    function rowsToDaysMap(rows) {
-      const map = new Map();
-      if (!rows || rows.length < 2) return map;
-
-      const headers = rows[0].map((h) => h.trim().toLowerCase());
-      const idx = {
-        dia: headers.indexOf("dia"),
-        titulo: headers.indexOf("titulo"),
-        mensaje: headers.indexOf("mensaje"),
-        foto_url: headers.indexOf("foto_url"),
-        audio_url: headers.indexOf("audio_url"),
-        encuesta_pregunta: headers.indexOf("encuesta_pregunta"),
-        encuesta_opciones: headers.indexOf("encuesta_opciones")
-      };
-
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        if (!cols || cols.every((c) => !c || !c.trim())) continue;
-
-        const rawDia = idx.dia >= 0 ? (cols[idx.dia] || "").trim() : "";
-        const numMatch = rawDia.match(/\d+/);
-        const dayNum = numMatch ? parseInt(numMatch[0], 10) : NaN;
-
-        if (!Number.isInteger(dayNum) || dayNum < 1 || dayNum > 24) continue;
-
-        map.set(dayNum, {
-          dia: dayNum,
-          titulo: idx.titulo >= 0 ? (cols[idx.titulo] || "").trim() : "",
-          mensaje: idx.mensaje >= 0 ? (cols[idx.mensaje] || "").trim() : "",
-          foto_url: idx.foto_url >= 0 ? (cols[idx.foto_url] || "").trim() : "",
-          audio_url: idx.audio_url >= 0 ? (cols[idx.audio_url] || "").trim() : "",
-          encuesta_pregunta: idx.encuesta_pregunta >= 0 ? (cols[idx.encuesta_pregunta] || "").trim() : "",
-          encuesta_opciones: idx.encuesta_opciones >= 0 ? (cols[idx.encuesta_opciones] || "").trim() : ""
-        });
-      }
-
-      return map;
-    }
-
-    async function fetchWithTimeoutAndRetry(url, timeoutMs = 15000, retries = 2) {
-      let lastError = null;
-
-      for (let attempt = 0; attempt <= retries; attempt++) {
+    async function descargarCsvConReintentos(url, timeoutMs = 15000, reintentos = 2) {
+      let ultimoError = null;
+      for (let intento = 0; intento <= reintentos; intento++) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
-
         try {
           const sep = url.includes("?") ? "&" : "?";
-          const bustUrl = `${url}${sep}_t=${Date.now()}_${attempt}`;
-          const res = await fetch(bustUrl, {
+          const respuesta = await fetch(`${url}${sep}t=${Date.now()}_${intento}`, {
             signal: controller.signal,
             cache: "no-store"
           });
           clearTimeout(timer);
 
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
+          if (!respuesta.ok) {
+            throw new Error(`HTTP ${respuesta.status}`);
           }
-
-          const text = await res.text();
-          // Evita aceptar una página HTML de login/error como si fuera CSV
-          if (text.trim().toLowerCase().startsWith("<!doctype html") || text.trim().toLowerCase().startsWith("<html")) {
-            throw new Error("El enlace devolvió HTML en lugar de CSV.");
+          const texto = await respuesta.text();
+          const inicio = texto.trim().toLowerCase();
+          if (inicio.startsWith("<!doctype html") || inicio.startsWith("<html")) {
+            throw new Error("El enlace devolvió HTML en lugar de CSV");
           }
-
-          return text;
+          return texto;
         } catch (err) {
           clearTimeout(timer);
-          lastError = err;
-          if (attempt < retries) {
-            await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+          ultimoError = err;
+          if (intento < reintentos) {
+            await new Promise(r => setTimeout(r, 800 * (intento + 1)));
           }
         }
       }
-
-      throw lastError || new Error("No se pudo descargar el CSV.");
+      throw ultimoError || new Error("Error de conexión");
     }
 
-    function getUnlockedMaxDay() {
-      if (!BLOQUEAR_DIAS_FUTUROS) return 24;
-      const now = new Date();
-      // Mes 11 en JS es diciembre (0 = enero)
-      if (now.getMonth() < 11) return 0;
-      if (now.getMonth() > 11) return 24;
-      return now.getDate();
-    }
-
-    function hasContent(item) {
-      if (!item) return false;
-      return Boolean(
-        item.titulo ||
-        item.mensaje ||
-        item.foto_url ||
-        item.audio_url ||
-        item.encuesta_pregunta
-      );
-    }
-
-    function renderGrid() {
-      const maxDay = getUnlockedMaxDay();
-      els.grid.innerHTML = "";
-
-      for (let d = 1; d <= 24; d++) {
-        const item = state.days.get(d);
-        const contentExists = hasContent(item);
-        const isLocked = BLOQUEAR_DIAS_FUTUROS && d > maxDay;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "day-card" + (contentExists ? " has-content" : "") + (isLocked ? " locked" : "");
-        btn.disabled = isLocked;
-
-        const numEl = document.createElement("span");
-        numEl.className = "day-num";
-        numEl.textContent = String(d);
-
-        const lblEl = document.createElement("span");
-        lblEl.className = "day-label";
-        if (isLocked) {
-          lblEl.textContent = "Aún no";
-        } else if (item && item.titulo) {
-          lblEl.textContent = item.titulo;
-        } else if (contentExists) {
-          lblEl.textContent = "Ver sorpresa";
-        } else {
-          lblEl.textContent = "Vacío";
-        }
-
-        btn.appendChild(numEl);
-        btn.appendChild(lblEl);
-        btn.addEventListener("click", () => openDay(d));
-        els.grid.appendChild(btn);
-      }
-    }
-
-    function openDay(dayNum) {
-      const item = state.days.get(dayNum);
-      state.currentDay = dayNum;
-
-      els.modalTitle.textContent = (item && item.titulo) ? `Día ${dayNum} · ${item.titulo}` : `Día ${dayNum}`;
-      els.modalMessage.textContent = (item && item.mensaje)
-        ? item.mensaje
-        : "Todavía no hay contenido cargado para este día en la hoja.";
-
-      els.modalMedia.innerHTML = "";
-
-      if (item && item.foto_url) {
-        const imgUrl = normalizeMediaUrl(item.foto_url, "image");
-        const img = document.createElement("img");
-        img.src = imgUrl;
-        img.alt = `Sorpresa del día ${dayNum}`;
-        img.loading = "lazy";
-        img.onerror = () => {
-          img.replaceWith(createFallbackNote("No se pudo cargar la imagen. Revisa que el archivo de Drive esté compartido como 'Cualquier persona con el enlace'."));
-        };
-        els.modalMedia.appendChild(img);
-      }
-
-      if (item && item.audio_url) {
-        const audioUrl = normalizeMediaUrl(item.audio_url, "audio");
-        const audio = document.createElement("audio");
-        audio.controls = true;
-        audio.preload = "metadata";
-        audio.src = audioUrl;
-        els.modalMedia.appendChild(audio);
-      }
-
-      renderSurvey(dayNum, item);
-
-      els.backdrop.classList.add("open");
-      els.backdrop.setAttribute("aria-hidden", "false");
-    }
-
-    function createFallbackNote(text) {
-      const p = document.createElement("p");
-      p.style.fontSize = "0.85rem";
-      p.style.color = "#fecdd3";
-      p.textContent = text;
-      return p;
-    }
-
-    function renderSurvey(dayNum, item) {
-      els.modalSurvey.innerHTML = "";
-      if (!item || !item.encuesta_pregunta) {
-        els.modalSurvey.style.display = "none";
-        return;
-      }
-
-      els.modalSurvey.style.display = "block";
-
-      const q = document.createElement("p");
-      q.className = "survey-q";
-      q.textContent = item.encuesta_pregunta;
-      els.modalSurvey.appendChild(q);
-
-      const optsContainer = document.createElement("div");
-      optsContainer.className = "survey-options";
-
-      const rawOpts = item.encuesta_opciones
-        ? item.encuesta_opciones.split(/[|;]/).map((s) => s.trim()).filter(Boolean)
-        : [];
-
-      const radioName = `survey_day_${dayNum}`;
-      rawOpts.forEach((optText, i) => {
-        const lbl = document.createElement("label");
-        lbl.className = "opt-label";
-
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = radioName;
-        radio.value = optText;
-        if (i === 0) radio.checked = true;
-
-        const span = document.createElement("span");
-        span.textContent = optText;
-
-        lbl.appendChild(radio);
-        lbl.appendChild(span);
-        optsContainer.appendChild(lbl);
-      });
-
-      if (rawOpts.length > 0) {
-        els.modalSurvey.appendChild(optsContainer);
-      }
-
-      const extraInput = document.createElement("input");
-      extraInput.type = "text";
-      extraInput.className = "survey-text";
-      extraInput.placeholder = rawOpts.length > 0 ? "Comentario extra (opcional)..." : "Escribe tu respuesta...";
-      els.modalSurvey.appendChild(extraInput);
-
-      const sendBtn = document.createElement("button");
-      sendBtn.type = "button";
-      sendBtn.className = "send-btn";
-      sendBtn.textContent = "Enviar respuesta";
-
-      const msgEl = document.createElement("div");
-      msgEl.className = "survey-msg";
-
-      sendBtn.addEventListener("click", async () => {
-        const checked = els.modalSurvey.querySelector(`input[name="${radioName}"]:checked`);
-        const selectedOption = checked ? checked.value : "";
-        const extraText = extraInput.value.trim();
-        const answer = [selectedOption, extraText].filter(Boolean).join(" — ");
-
-        if (!answer) {
-          msgEl.style.color = "#fda4af";
-          msgEl.textContent = "Escribe o elige una respuesta antes de enviar.";
-          return;
-        }
-
-        sendBtn.disabled = true;
-        msgEl.style.color = "#fde68a";
-        msgEl.textContent = "Guardando respuesta...";
-
-        const payload = {
-          dia: dayNum,
-          pregunta: item.encuesta_pregunta,
-          respuesta: answer,
-          fecha: new Date().toISOString()
-        };
-
-        try {
-          const saved = JSON.parse(localStorage.getItem(SURVEY_CACHE_KEY) || "[]");
-          saved.push(payload);
-          localStorage.setItem(SURVEY_CACHE_KEY, JSON.stringify(saved));
-        } catch (_) {}
-
-        if (SCRIPT_URL && !SCRIPT_URL.startsWith("TU_")) {
-          try {
-            await fetch(SCRIPT_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-          } catch (_) {}
-        }
-
-        msgEl.style.color = "#86efac";
-        msgEl.textContent = "¡Respuesta guardada! ❤️";
-        sendBtn.disabled = false;
-      });
-
-      els.modalSurvey.appendChild(sendBtn);
-      els.modalSurvey.appendChild(msgEl);
-    }
-
-    function closeModal() {
-      const audios = els.modalMedia.querySelectorAll("audio");
-      audios.forEach((a) => {
-        a.pause();
-        a.currentTime = 0;
-      });
-      els.backdrop.classList.remove("open");
-      els.backdrop.setAttribute("aria-hidden", "true");
-    }
-
-    async function loadCalendar() {
-      if (!CSV_URL || CSV_URL.startsWith("TU_")) {
-        renderGrid();
-        setStatus("Falta configurar CSV_URL en index.html con el enlace CSV de la pestaña del calendario.", "error");
-        return;
-      }
-
-      setStatus("Cargando datos desde Google Sheets...");
+    // Cargar datos desde tu Google Sheets con respaldo en caché
+    async function cargarDatos() {
+      const estadoEl = document.getElementById("estadoCarga");
+      estadoEl.style.display = "block";
+      estadoEl.textContent = "Cargando tus sorpresas navideñas... 🎄";
 
       try {
-        const csvText = await fetchWithTimeoutAndRetry(CSV_URL, 15000, 2);
-        const rows = parseCSV(csvText);
-        const parsedMap = rowsToDaysMap(rows);
-
-        if (parsedMap.size === 0) {
-          renderGrid();
-          setStatus("El CSV conectó, pero no encontró filas válidas con columna 'dia' del 1 al 24.", "error");
-          return;
+        const texto = await descargarCsvConReintentos(CSV_URL, 15000, 2);
+        const mapa = construirMapaDesdeTexto(texto);
+        if (Object.keys(mapa).length > 0) {
+          datosDias = mapa;
+          try {
+            localStorage.setItem(CACHE_CSV_KEY, texto);
+          } catch (_) {}
+          estadoEl.style.display = "none";
+        } else {
+          estadoEl.textContent = "No se encontraron filas válidas del 1 al 24 en el CSV.";
         }
-
-        state.days = parsedMap;
+      } catch (error) {
+        console.error("Error leyendo la hoja:", error);
+        let cacheTexto = null;
         try {
-          localStorage.setItem(CACHE_KEY, csvText);
+          cacheTexto = localStorage.getItem(CACHE_CSV_KEY);
         } catch (_) {}
 
-        renderGrid();
-        setStatus(`Cargados ${parsedMap.size} días desde la hoja.`, "ok");
-      } catch (err) {
-        let cachedText = null;
-        try {
-          cachedText = localStorage.getItem(CACHE_KEY);
-        } catch (_) {}
-
-        if (cachedText) {
-          const cachedMap = rowsToDaysMap(parseCSV(cachedText));
-          if (cachedMap.size > 0) {
-            state.days = cachedMap;
-            renderGrid();
-            setStatus(`Sin conexión nueva (${err.message}). Mostrando copia guardada (${cachedMap.size} días).`, "error");
-            return;
+        if (cacheTexto) {
+          const mapaCache = construirMapaDesdeTexto(cacheTexto);
+          if (Object.keys(mapaCache).length > 0) {
+            datosDias = mapaCache;
+            estadoEl.style.display = "none";
+          } else {
+            estadoEl.textContent = "No se pudo actualizar la hoja ahora. Reintenta en unos segundos.";
           }
+        } else {
+          estadoEl.textContent = "No se pudo cargar la hoja. Revisa la conexión o el enlace CSV.";
         }
-
-        renderGrid();
-        setStatus(`No se pudo cargar la hoja (${err.message}). Revisa que la pestaña esté publicada como CSV y tu conexión.`, "error");
+      } finally {
+        renderizarCalendario();
       }
     }
 
-    els.reloadBtn.addEventListener("click", loadCalendar);
-    els.closeModalBtn.addEventListener("click", closeModal);
-    els.backdrop.addEventListener("click", (e) => {
-      if (e.target === els.backdrop) closeModal();
+    function renderizarCalendario() {
+      const grid = document.getElementById("gridCalendario");
+      grid.innerHTML = "";
+
+      for (let dia = 1; dia <= 24; dia++) {
+        const card = document.createElement("div");
+        const tieneContenido = Boolean(datosDias[dia] && (
+          datosDias[dia].titulo ||
+          datosDias[dia].mensaje ||
+          datosDias[dia].foto_url ||
+          datosDias[dia].audio_url ||
+          datosDias[dia].encuesta_pregunta
+        ));
+        const yaAbierto = diasAbiertos.includes(dia);
+
+        card.className = "dia-card";
+        if (!tieneContenido) card.classList.add("pendiente");
+        if (yaAbierto && tieneContenido) card.classList.add("abierto");
+
+        let icono = "🎁";
+        if (!tieneContenido) icono = "✨";
+        else if (yaAbierto) icono = "🎄";
+
+        card.innerHTML = `
+          <span class="numero-dia">${dia}</span>
+          <span class="icono-estado">${icono}</span>
+        `;
+
+        card.addEventListener("click", () => abrirDia(dia));
+        grid.appendChild(card);
+      }
+    }
+
+    function detenerReproducciones() {
+      audiosActivos.forEach(item => {
+        try {
+          if (item.audio) {
+            item.audio.pause();
+            item.audio.currentTime = 0;
+          }
+          if (item.disco) item.disco.classList.remove("girando");
+          if (item.escena) item.escena.classList.remove("reproduciendo");
+          if (item.boton && item.textoPlay) item.boton.textContent = item.textoPlay;
+        } catch (_) {}
+      });
+      audiosActivos = [];
+    }
+
+    async function enviarVotoScript(dia, pregunta, opcion) {
+      if (!SCRIPT_URL || !SCRIPT_URL.startsWith("http")) return;
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dia,
+            pregunta,
+            respuesta: opcion,
+            fecha: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+    }
+
+    function abrirDia(dia) {
+      detenerReproducciones();
+
+      const overlay = document.getElementById("modalOverlay");
+      const etiqueta = document.getElementById("modalEtiqueta");
+      const titulo = document.getElementById("modalTitulo");
+      const cuerpo = document.getElementById("modalCuerpo");
+
+      etiqueta.textContent = `DÍA ${dia} DE DICIEMBRE`;
+      cuerpo.innerHTML = "";
+
+      const hoy = new Date();
+      const esDiciembre = hoy.getMonth() === 11;
+      const diaActual = hoy.getDate();
+
+      if (BLOQUEAR_DIAS_FUTUROS && (!esDiciembre || dia > diaActual)) {
+        titulo.textContent = "Todavia falta...";
+        cuerpo.innerHTML = `
+          <div class="aviso-bloqueado">
+            <div class="emoji-grande">🎁⏳</div>
+            <p>Este Aún no mami, esto es para el <strong>${dia} de diciembre</strong>. se paciente si?</p>
+          </div>
+        `;
+        overlay.classList.add("activo");
+        return;
+      }
+
+      const info = datosDias[dia];
+      const tieneContenido = Boolean(info && (
+        info.titulo || info.mensaje || info.foto_url || info.audio_url || info.encuesta_pregunta
+      ));
+
+      if (!tieneContenido) {
+        titulo.textContent = "Aún no está listo mami";
+        cuerpo.innerHTML = `
+          <div class="aviso-bloqueado">
+            <div class="emoji-grande">🎁</div>
+            <p>Ten paciencia, si princesa?</p>
+          </div>
+        `;
+        overlay.classList.add("activo");
+        return;
+      }
+
+      // Marcar como abierto
+      if (!diasAbiertos.includes(dia)) {
+        diasAbiertos.push(dia);
+        guardarAbiertos();
+        renderizarCalendario();
+      }
+
+      titulo.textContent = info.titulo || `Sorpresa del Día ${dia}`;
+
+      // 1. Mensaje (solo si existe)
+      if (info.mensaje) {
+        const p = document.createElement("p");
+        p.className = "mensaje-texto";
+        p.textContent = info.mensaje;
+        cuerpo.appendChild(p);
+      }
+
+      // 2. Foto (solo si existe)
+      if (info.foto_url) {
+        const divFoto = document.createElement("div");
+        divFoto.className = "contenedor-foto";
+        const img = document.createElement("img");
+        const urlPrincipal = formatearUrlImagen(info.foto_url);
+        const idDrive = obtenerIdDrive(info.foto_url);
+        img.src = urlPrincipal;
+        img.alt = info.titulo || `Foto día ${dia}`;
+        img.loading = "lazy";
+        img.onerror = () => {
+          if (idDrive && !img.dataset.fallbackTried) {
+            img.dataset.fallbackTried = "1";
+            img.src = `https://drive.google.com/thumbnail?id=${idDrive}&sz=w1200`;
+          }
+        };
+        divFoto.appendChild(img);
+        cuerpo.appendChild(divFoto);
+      }
+
+      // Extra: Barra de chocolate animada si el título o mensaje menciona "vale por un chocolate"
+      const textoCompleto = `${info.titulo || ""} ${info.mensaje || ""}`.toLowerCase();
+      if (textoCompleto.includes("vale por un chocolate")) {
+        const divChoco = document.createElement("div");
+        divChoco.className = "contenedor-chocolate";
+        divChoco.innerHTML = `
+          <div class="chocolate-titulo">🍫 ¡Vale por un chocolate!</div>
+          <div class="barra-chocolate" id="barraChoco">
+            <div class="onza"></div>
+            <div class="onza"></div>
+            <div class="onza"></div>
+            <div class="onza"></div>
+            <div class="onza"></div>
+            <div class="onza"></div>
+            <div class="envoltura-chocolate">PARA TI ♥</div>
+          </div>
+          <div class="chocolate-sub" id="estadoChoco">Toca el chocolate para canjearlo</div>
+          <div class="chocolate-canjeado-badge" id="badgeCanjeado">¡Chocolate canjeado!</div>
+        `;
+        cuerpo.appendChild(divChoco);
+
+        const barra = divChoco.querySelector("#barraChoco");
+        const estadoTexto = divChoco.querySelector("#estadoChoco");
+        let enProceso = false;
+
+        const lanzarConfeti = () => {
+          const colores = ["#e63946", "#f4d03f", "#2a9d8f", "#ff9f1c", "#ffffff"];
+          for (let i = 0; i < 45; i++) {
+            const pieza = document.createElement("div");
+            pieza.className = "confeti-pieza";
+            pieza.style.left = `${Math.random() * 100}vw`;
+            pieza.style.backgroundColor = colores[i % colores.length];
+            pieza.style.animationDelay = `${Math.random() * 0.25}s`;
+            pieza.style.animationDuration = `${1.4 + Math.random() * 0.9}s`;
+            document.body.appendChild(pieza);
+            setTimeout(() => pieza.remove(), 2500);
+          }
+        };
+
+        divChoco.addEventListener("click", () => {
+          if (enProceso) return;
+          enProceso = true;
+
+          barra.classList.add("canjeando");
+          estadoTexto.textContent = "Canjeando tu chocolate...";
+
+          if (navigator.vibrate) {
+            navigator.vibrate([180, 90, 180, 90, 180, 90, 220, 90, 220]);
+          }
+
+          setTimeout(() => {
+            barra.classList.remove("canjeando");
+            divChoco.classList.add("canjeado");
+            estadoTexto.textContent = "Listo para pedir tu chocolate";
+            lanzarConfeti();
+            enProceso = false;
+          }, 1500);
+        });
+      }
+
+      // Lista de canciones con vinilos apilados si hay varias separadas por "|" o salto de línea
+      const itemsAudio = (info.audio_url || "")
+        .split(/\||\n/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+      if (itemsAudio.length > 1) {
+        const contenedorLista = document.createElement("div");
+        contenedorLista.className = "lista-vinilos";
+
+        itemsAudio.forEach((item, idx) => {
+          const partes = item.split("::");
+          const nombreCancion = partes.length > 1 ? partes[0].trim() : `Canción ${idx + 1}`;
+          const urlAudio = formatearUrlAudio((partes.length > 1 ? partes[1] : partes[0]).trim());
+
+          const fila = document.createElement("div");
+          fila.className = "fila-vinilo";
+          fila.innerHTML = `
+            <div class="vinilo-mini"></div>
+            <div class="fila-vinilo-info">
+              <div class="fila-vinilo-titulo">🎵 ${nombreCancion}</div>
+            </div>
+            <button type="button" class="fila-vinilo-btn">▶ Play</button>
+          `;
+
+          const audio = new Audio(urlAudio);
+          audio.preload = "metadata";
+          const disco = fila.querySelector(".vinilo-mini");
+          const boton = fila.querySelector(".fila-vinilo-btn");
+
+          const registro = { audio, disco, boton, textoPlay: "▶ Play" };
+          audiosActivos.push(registro);
+
+          const pausarOtros = () => {
+            audiosActivos.forEach(otro => {
+              if (otro.audio && otro.audio !== audio) {
+                otro.audio.pause();
+                if (otro.disco) otro.disco.classList.remove("girando");
+                if (otro.escena) otro.escena.classList.remove("reproduciendo");
+                if (otro.boton && otro.textoPlay) otro.boton.textContent = otro.textoPlay;
+              }
+            });
+          };
+
+          boton.addEventListener("click", () => {
+            if (audio.paused) {
+              pausarOtros();
+              audio.play().then(() => {
+                disco.classList.add("girando");
+                boton.textContent = "❚❚ Pausa";
+              }).catch(() => {});
+            } else {
+              audio.pause();
+              disco.classList.remove("girando");
+              boton.textContent = "▶ Play";
+            }
+          });
+
+          audio.addEventListener("ended", () => {
+            disco.classList.remove("girando");
+            boton.textContent = "▶ Play";
+          });
+
+          contenedorLista.appendChild(fila);
+        });
+
+        cuerpo.appendChild(contenedorLista);
+      }
+
+      // Extra: Girasol animado usando la etiqueta oculta [girasol]
+      const etiquetaGirasol = "[girasol]";
+      const mostrarGirasol = textoCompleto.includes(etiquetaGirasol);
+
+      if (mostrarGirasol) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[girasol\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[girasol\]/gi, "").trim();
+        });
+
+        const divGirasol = document.createElement("div");
+        divGirasol.className = "contenedor-girasol";
+        divGirasol.innerHTML = `
+          <div class="girasol-titulo"> Una Sorpresa...🌻</div>
+          <div class="girasol-flor" id="florGirasol">
+            <div class="petalos-girasol">
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+            </div>
+            <div class="centro-girasol">✨</div>
+          </div>
+          <div class="girasol-sub">Toca el girasol para verlo girar</div>
+        `;
+        cuerpo.appendChild(divGirasol);
+
+        const flor = divGirasol.querySelector("#florGirasol");
+        divGirasol.addEventListener("click", () => {
+          flor.classList.remove("giro-especial");
+          void flor.offsetWidth;
+          flor.classList.add("giro-especial");
+        });
+      }
+
+      // 3. Audio estilo disco de vinilo (cuando hay un solo audio en audio_url)
+      if (itemsAudio.length === 1) {
+        const rawSingle = itemsAudio[0];
+        const partesSingle = rawSingle.split("::");
+        const urlSingle = (partesSingle.length > 1 ? partesSingle[1] : partesSingle[0]).trim();
+
+        const divAudio = document.createElement("div");
+        divAudio.className = "contenedor-audio";
+
+        const driveId = obtenerIdDrive(urlSingle);
+
+        if (driveId && urlSingle.includes("drive.google.com")) {
+          divAudio.innerHTML = `
+            <div class="audio-label">🎵 Escucha esta canción para ti</div>
+            <div class="vinilo-escena" id="viniloEscena">
+              <div class="vinilo-aguja"></div>
+              <div class="disco-vinilo">
+                <div class="vinilo-centro"></div>
+              </div>
+            </div>
+            <button type="button" class="btn-vinilo-play" id="btnViniloPlay">▶ Girar vinilo</button>
+            <iframe
+              src="https://drive.google.com/file/d/${driveId}/preview"
+              allow="autoplay"
+              style="width:100%;height:68px;border:none;border-radius:10px;margin-top:4px;">
+            </iframe>
+          `;
+
+          cuerpo.appendChild(divAudio);
+
+          const escena = divAudio.querySelector("#viniloEscena");
+          const btnPlay = divAudio.querySelector("#btnViniloPlay");
+          let girando = false;
+
+          const alternarGiro = () => {
+            girando = !girando;
+            escena.classList.toggle("reproduciendo", girando);
+            btnPlay.textContent = girando ? "⏸ Detener vinilo" : "▶ Girar vinilo";
+          };
+
+          escena.addEventListener("click", alternarGiro);
+          btnPlay.addEventListener("click", alternarGiro);
+          audiosActivos.push({ escena, boton: btnPlay, textoPlay: "▶ Girar vinilo" });
+        } else {
+          divAudio.innerHTML = `
+            <div class="audio-label">🎵 Toca el vinilo para escuchar</div>
+            <div class="vinilo-escena" id="viniloEscena">
+              <div class="vinilo-aguja"></div>
+              <div class="disco-vinilo">
+                <div class="vinilo-centro"></div>
+              </div>
+            </div>
+            <button type="button" class="btn-vinilo-play" id="btnViniloPlay">▶ Reproducir canción</button>
+            <audio id="reproductorOculto" class="audio-oculto" preload="metadata" src="${urlSingle}"></audio>
+          `;
+
+          cuerpo.appendChild(divAudio);
+
+          const escena = divAudio.querySelector("#viniloEscena");
+          const btnPlay = divAudio.querySelector("#btnViniloPlay");
+          const audioEl = divAudio.querySelector("#reproductorOculto");
+
+          audiosActivos.push({ audio: audioEl, escena, boton: btnPlay, textoPlay: "▶ Reproducir canción" });
+
+          const alternarAudio = () => {
+            if (audioEl.paused) {
+              audioEl.play().then(() => {
+                escena.classList.add("reproduciendo");
+                btnPlay.textContent = "⏸ Pausar canción";
+              }).catch(() => {});
+            } else {
+              audioEl.pause();
+              escena.classList.remove("reproduciendo");
+              btnPlay.textContent = "▶ Reproducir canción";
+            }
+          };
+
+          escena.addEventListener("click", alternarAudio);
+          btnPlay.addEventListener("click", alternarAudio);
+          audioEl.addEventListener("ended", () => {
+            escena.classList.remove("reproduciendo");
+            btnPlay.textContent = "▶ Volver a escuchar";
+          });
+        }
+      }
+
+      // 4. Encuesta (solo si existe)
+      if (info.encuesta_pregunta && info.encuesta_opciones) {
+        const opciones = info.encuesta_opciones.split(/[,|;]/).map(op => op.trim()).filter(Boolean);
+        if (opciones.length > 0) {
+          const divEncuesta = document.createElement("div");
+          divEncuesta.className = "contenedor-encuesta";
+
+          const preg = document.createElement("div");
+          preg.className = "encuesta-pregunta";
+          preg.textContent = `💌 ${info.encuesta_pregunta}`;
+          divEncuesta.appendChild(preg);
+
+          const lista = document.createElement("div");
+          lista.className = "opciones-lista";
+
+          const confirmacion = document.createElement("div");
+          confirmacion.className = "confirmacion-voto";
+          if (votosGuardados[dia]) {
+            confirmacion.textContent = `✓ Elegiste: ${votosGuardados[dia]}`;
+            confirmacion.classList.add("visible");
+          }
+
+          opciones.forEach(opcion => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-opcion";
+            if (votosGuardados[dia] === opcion) {
+              btn.classList.add("seleccionada");
+            }
+            btn.innerHTML = `<span>${opcion}</span><span>♥</span>`;
+
+            btn.addEventListener("click", async () => {
+              lista.querySelectorAll(".btn-opcion").forEach(b => b.classList.remove("seleccionada"));
+              btn.classList.add("seleccionada");
+              votosGuardados[dia] = opcion;
+              guardarVotos();
+              confirmacion.textContent = `✓ Elegiste: ${opcion}`;
+              confirmacion.classList.add("visible");
+              await enviarVotoScript(dia, info.encuesta_pregunta, opcion);
+            });
+
+            lista.appendChild(btn);
+          });
+
+          divEncuesta.appendChild(lista);
+          divEncuesta.appendChild(confirmacion);
+          cuerpo.appendChild(divEncuesta);
+        }
+      }
+
+      overlay.classList.add("activo");
+    }
+
+    function cerrarModal() {
+      detenerReproducciones();
+      const overlay = document.getElementById("modalOverlay");
+      overlay.classList.remove("activo");
+      document.getElementById("modalCuerpo").innerHTML = "";
+    }
+
+    document.getElementById("btnCerrar").addEventListener("click", cerrarModal);
+    document.getElementById("modalOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "modalOverlay") cerrarModal();
     });
 
-    loadCalendar();
+    iniciarDecoracion();
+    cargarDatos();
   </script>
 </body>
 </html>
