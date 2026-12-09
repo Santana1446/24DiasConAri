@@ -192,7 +192,6 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    /* Cinta dorada vertical y horizontal en cada caja */
     .dia-card::before {
       content: "";
       position: absolute;
@@ -226,14 +225,12 @@
       }
     }
 
-    /* Días que aún no tienen contenido cargado */
     .dia-card.pendiente {
       background: linear-gradient(145deg, rgba(74, 4, 4, 0.72), rgba(43, 1, 2, 0.85));
       border: 1.5px dashed rgba(244, 208, 63, 0.3);
       opacity: 0.72;
     }
 
-    /* Días ya abiertos por ella */
     .dia-card.abierto {
       background: linear-gradient(145deg, #1b6b3a 0%, #0e3f21 100%);
       border-color: var(--dorado);
@@ -368,25 +365,7 @@
       display: block;
     }
 
-    /* Reproductor de audio */
-    .contenedor-audio {
-      background: #fff0e5;
-      border: 1.5px solid #e0a96d;
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .audio-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #8b0000;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Reproductor de audio estilo Vinilo Navideño */
+    /* Reproductor de audio estilo Vinilo Navideño (Individual) */
     .contenedor-audio {
       background: linear-gradient(145deg, #fff5eb, #fae1dd);
       border: 2px solid #d4a373;
@@ -419,13 +398,12 @@
       cursor: pointer;
     }
 
-	/* Lista de canciones con vinilos apilados */
+    /* Lista de canciones con vinilos apilados y comentarios */
     .lista-vinilos {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 10px;
     }
 
     .fila-vinilo {
@@ -468,6 +446,15 @@
       text-overflow: ellipsis;
     }
 
+    .fila-vinilo-comentario {
+      font-size: 0.78rem;
+      color: #7f4f24;
+      line-height: 1.35;
+      margin-top: 3px;
+      white-space: normal;
+      word-break: break-word;
+    }
+
     .fila-vinilo-btn {
       background: linear-gradient(135deg, #9e0b0f, #c1121f);
       color: #fff;
@@ -478,6 +465,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Brazo aguja decorativo */
@@ -505,7 +493,7 @@
       width: 110px;
       height: 110px;
       border-radius: 50%;
-      background: 
+      background:
         radial-gradient(circle, #8b0000 0%, #8b0000 26%, #f4d03f 27%, #f4d03f 29%, transparent 30%),
         repeating-radial-gradient(circle, #181818 0px, #181818 3px, #2b2b2b 4px, #181818 5px);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #0f0f0f;
@@ -521,7 +509,6 @@
       animation-play-state: running;
     }
 
-    /* Reflejo de luz sobre el vinilo */
     .disco-vinilo::before {
       content: "";
       position: absolute;
@@ -531,7 +518,6 @@
       pointer-events: none;
     }
 
-    /* Centro del disco */
     .vinilo-centro {
       width: 12px;
       height: 12px;
@@ -564,7 +550,6 @@
       transform: scale(0.95);
     }
 
-    /* Ocultar el reproductor nativo pero mantenerlo funcional */
     .audio-oculto {
       position: absolute;
       width: 1px;
@@ -572,13 +557,12 @@
       opacity: 0;
       pointer-events: none;
     }
-    }
 
-	/* Contenedor centrado de la sorpresa de chocolate */
+    /* Contenedor centrado de la sorpresa de chocolate */
     .contenedor-chocolate {
       width: 100%;
       box-sizing: border-box;
-      margin: 12px auto 4px;
+      margin: 4px auto;
       background: linear-gradient(145deg, #fff5eb, #fae1dd);
       border: 2px solid #d4a373;
       border-radius: 18px;
@@ -596,11 +580,11 @@
       overflow: hidden;
     }
 
-	/* Contenedor centrado de la sorpresa de girasol */
+    /* Contenedor centrado de la sorpresa de girasol */
     .contenedor-girasol {
       width: 100%;
       box-sizing: border-box;
-      margin: 12px auto 4px;
+      margin: 4px auto;
       background: linear-gradient(145deg, #fffdf2, #fef3c7);
       border: 2px solid #eab308;
       border-radius: 18px;
@@ -635,7 +619,6 @@
       box-sizing: border-box;
     }
 
-    /* Flor de girasol con rotación suave y pausa */
     .girasol-flor {
       position: relative;
       width: 112px;
@@ -692,11 +675,6 @@
       background: radial-gradient(circle at 35% 35%, #5c2c16, #2b1206);
       border: 3px solid #ca8a04;
       box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55), 0 3px 8px rgba(0, 0, 0, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fef08a;
-      font-size: 0.9rem;
     }
 
     .girasol-sub {
@@ -706,7 +684,6 @@
       line-height: 1.3;
     }
 
-    /* Rota un poco, vuelve y se queda quieto un momento */
     @keyframes balanceoGirasol {
       0%, 55%, 100% {
         transform: rotate(0deg) scale(1);
@@ -725,7 +702,6 @@
       }
     }
 
-    /* Pequeño giro al tocarlo */
     @keyframes giroCortoGirasol {
       0% {
         transform: rotate(0deg) scale(1);
@@ -738,7 +714,6 @@
       }
     }
 
-    /* Etiqueta en una sola línea */
     .chocolate-titulo {
       display: inline-flex;
       align-items: center;
@@ -756,7 +731,6 @@
       box-sizing: border-box;
     }
 
-    /* Barra de chocolate centrada */
     .barra-chocolate {
       position: relative;
       margin: 0 auto;
@@ -824,7 +798,6 @@
       display: inline-block;
     }
 
-    /* Confeti festivo */
     .confeti-pieza {
       position: fixed;
       top: -12px;
@@ -921,6 +894,50 @@
       display: block;
     }
 
+    .encuesta-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #c1121f;
+      background: #ffffff;
+      color: #2c1810;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .encuesta-textarea:focus {
+      border-color: #9e0b0f;
+      box-shadow: 0 0 0 3px rgba(158, 11, 15, 0.14);
+    }
+
+    .btn-enviar-respuesta {
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #9e0b0f, #c1121f);
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-enviar-respuesta:active {
+      transform: scale(0.98);
+    }
+
+    .btn-enviar-respuesta:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
     /* Aviso cuando aún no toca abrir o no está cargado */
     .aviso-bloqueado {
       text-align: center;
@@ -974,14 +991,17 @@
     // Enlace CSV de tu Google Sheets
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzIqHGTXXXa0JNwN2kEVD_hIFTJa_hMaGZzyw1EkakMeUFrav0qSQz1mL7qrnh8ymaGzL049TD8dOF/pub?output=csv";
 
+    // Enlace de Google Apps Script para guardar respuestas
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec";
+
     // Cambiar a true si quieres que solo pueda abrir cada día cuando llegue esa fecha en diciembre
     const BLOQUEAR_DIAS_FUTUROS = true;
 
     let datosDias = {};
+    let audiosModal = [];
     const diasAbiertos = JSON.parse(localStorage.getItem("adviento_abiertos") || "[]");
     const votosGuardados = JSON.parse(localStorage.getItem("adviento_votos") || "{}");
 
-    // Generar luces y regalos decorativos de fondo
     function iniciarDecoracion() {
       const luces = document.getElementById("lucesNavidad");
       const cantidadLuces = window.innerWidth < 500 ? 14 : 24;
@@ -1004,7 +1024,6 @@
         fondo.appendChild(span);
       }
 
-      // Nieve cayendo suavemente
       for (let i = 0; i < 18; i++) {
         const copo = document.createElement("div");
         copo.className = "copo";
@@ -1017,7 +1036,6 @@
       }
     }
 
-    // Parseador CSV compatible con comillas y saltos de línea dentro de celdas
     function parseCSV(texto) {
       const filas = [];
       let filaActual = [];
@@ -1038,8 +1056,12 @@
         } else if (char === "," && !dentroComillas) {
           filaActual.push(valorActual.trim());
           valorActual = "";
-        } else if ((char === "\n" || (char === "\r" && siguiente === "\n")) && !dentroComillas) {
-          if (char === "\r") i++;
+        } else if ((char === "
+" || (char === "
+" && siguiente === "
+")) && !dentroComillas) {
+          if (char === "
+") i++;
           filaActual.push(valorActual.trim());
           filas.push(filaActual);
           filaActual = [];
@@ -1055,7 +1077,6 @@
       return filas;
     }
 
-    // Extraer ID de Google Drive si el enlace es de Drive
     function obtenerIdDrive(url) {
       if (!url) return null;
       const match1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -1074,10 +1095,8 @@
       return url;
     }
 
-    // Cargar datos desde tu Google Sheets
     async function cargarDatos() {
       try {
-        // Evita caché vieja para que tus cambios diarios se vean al instante
         const respuesta = await fetch(`${CSV_URL}&t=${Date.now()}`);
         const texto = await respuesta.text();
         const filas = parseCSV(texto);
@@ -1137,12 +1156,23 @@
       }
     }
 
+    function detenerAudiosActivos() {
+      audiosModal.forEach((audio) => {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch (e) {}
+      });
+      audiosModal = [];
+    }
+
     function abrirDia(dia) {
       const overlay = document.getElementById("modalOverlay");
       const etiqueta = document.getElementById("modalEtiqueta");
       const titulo = document.getElementById("modalTitulo");
       const cuerpo = document.getElementById("modalCuerpo");
 
+      detenerAudiosActivos();
       etiqueta.textContent = `DÍA ${dia} DE DICIEMBRE`;
       cuerpo.innerHTML = "";
 
@@ -1179,7 +1209,6 @@
         return;
       }
 
-      // Marcar como abierto
       if (!diasAbiertos.includes(dia)) {
         diasAbiertos.push(dia);
         localStorage.setItem("adviento_abiertos", JSON.stringify(diasAbiertos));
@@ -1188,7 +1217,7 @@
 
       titulo.textContent = info.titulo || `Sorpresa del Día ${dia}`;
 
-      // 1. Mensaje (solo si existe)
+      // 1. Mensaje
       if (info.mensaje) {
         const p = document.createElement("p");
         p.className = "mensaje-texto";
@@ -1196,7 +1225,7 @@
         cuerpo.appendChild(p);
       }
 
-      // 2. Foto (solo si existe)
+      // 2. Foto
       if (info.foto_url) {
         const divFoto = document.createElement("div");
         divFoto.className = "contenedor-foto";
@@ -1208,7 +1237,7 @@
         cuerpo.appendChild(divFoto);
       }
 
-	// Extra: Barra de chocolate animada si el título o mensaje menciona "vale por un chocolate"
+      // 3. Sorpresa de chocolate
       const textoCompleto = `${info.titulo || ""} ${info.mensaje || ""}`.toLowerCase();
       if (textoCompleto.includes("vale por un chocolate")) {
         const divChoco = document.createElement("div");
@@ -1266,93 +1295,21 @@
             enProceso = false;
           }, 1500);
         });
-      }	
-
-	// Lista de canciones con vinilos apilados si hay varias separadas por "|" o salto de línea
-      if (info.audio_url && info.audio_url.trim() !== "") {
-        const itemsAudio = info.audio_url
-          .split(/\||\n/)
-          .map((item) => item.trim())
-          .filter(Boolean);
-
-        if (itemsAudio.length > 1) {
-          const contenedorLista = document.createElement("div");
-          contenedorLista.className = "lista-vinilos";
-          const audiosEnDia = [];
-
-          itemsAudio.forEach((item, idx) => {
-            const partes = item.split("::");
-            const nombreCancion = partes.length > 1 ? partes[0].trim() : `Canción ${idx + 1}`;
-            const urlAudio = (partes.length > 1 ? partes[1] : partes[0]).trim();
-
-            const fila = document.createElement("div");
-            fila.className = "fila-vinilo";
-            fila.innerHTML = `
-              <div class="vinilo-mini"></div>
-              <div class="fila-vinilo-info">
-                <div class="fila-vinilo-titulo">🎵 ${nombreCancion}</div>
-              </div>
-              <button type="button" class="fila-vinilo-btn">▶ Play</button>
-            `;
-
-            const audio = new Audio(urlAudio);
-            const disco = fila.querySelector(".vinilo-mini");
-            const boton = fila.querySelector(".fila-vinilo-btn");
-
-            audiosEnDia.push({ audio, disco, boton });
-
-            const pausarOtros = () => {
-              audiosEnDia.forEach((otro) => {
-                if (otro.audio !== audio) {
-                  otro.audio.pause();
-                  otro.disco.classList.remove("girando");
-                  otro.boton.textContent = "▶ Play";
-                }
-              });
-            };
-
-            boton.addEventListener("click", () => {
-              if (audio.paused) {
-                pausarOtros();
-                audio.play().catch(() => {});
-                disco.classList.add("girando");
-                boton.textContent = "❚❚ Pausa";
-              } else {
-                audio.pause();
-                disco.classList.remove("girando");
-                boton.textContent = "▶ Play";
-              }
-            });
-
-            audio.addEventListener("ended", () => {
-              disco.classList.remove("girando");
-              boton.textContent = "▶ Play";
-            });
-
-            contenedorLista.appendChild(fila);
-          });
-
-          cuerpo.appendChild(contenedorLista);
-        }
       }
 
-	// Extra: Girasol animado usando la etiqueta oculta [girasol]
-      const etiquetaGirasol = "[girasol]";
-      const mostrarGirasol = textoCompleto.includes(etiquetaGirasol);
-
-      if (mostrarGirasol) {
-        // Limpia [girasol] del título y mensaje visibles
+      // 4. Sorpresa de girasol con etiqueta oculta [girasol]
+      if (textoCompleto.includes("[girasol]")) {
         if (titulo.textContent) {
           titulo.textContent = titulo.textContent.replace(/\[girasol\]/gi, "").trim();
         }
         cuerpo.querySelectorAll("p").forEach((p) => {
-          p.innerHTML = p.innerHTML.replace(/\[girasol\]/gi, "").trim();
+          p.textContent = p.textContent.replace(/\[girasol\]/gi, "").trim();
         });
 
         const divGirasol = document.createElement("div");
         divGirasol.className = "contenedor-girasol";
         divGirasol.innerHTML = `
-          <div class="girasol-titulo"> Una Sorpresa...🌻</div>
+          <div class="girasol-titulo">Una Sorpresa... 🌻</div>
           <div class="girasol-flor" id="florGirasol">
             <div class="petalos-girasol">
               <div class="petalo"></div>
@@ -1368,7 +1325,7 @@
               <div class="petalo"></div>
               <div class="petalo"></div>
             </div>
-            <div class="centro-girasol">✨</div>
+            <div class="centro-girasol"></div>
           </div>
           <div class="girasol-sub">Toca el girasol para verlo girar</div>
         `;
@@ -1382,16 +1339,99 @@
         });
       }
 
-      // 3. Audio estilo disco de vinilo (solo si existe)
-      if (info.audio_url) {
+      // 5. Audio: ÚNICO reproductor según la cantidad de canciones
+      // - Más de 1 canción -> Solo lista con nombres y comentarios opcionales
+      // - 1 sola canción -> Solo vinilo grande individual
+      const rawAudio = (info.audio_url || "").trim();
+      const itemsAudio = rawAudio
+        ? rawAudio.split(/\||\n/).map((item) => item.trim()).filter(Boolean)
+        : [];
+      const esListaAudio = itemsAudio.length > 1;
+
+      if (esListaAudio) {
+        const contenedorLista = document.createElement("div");
+        contenedorLista.className = "lista-vinilos";
+        const audiosEnDia = [];
+
+        itemsAudio.forEach((item, idx) => {
+          const partes = item.split("::");
+          let nombreCancion = `Canción ${idx + 1}`;
+          let urlAudio = "";
+          let comentarioCancion = "";
+
+          if (partes.length >= 2) {
+            nombreCancion = partes[0].trim() || `Canción ${idx + 1}`;
+            urlAudio = partes[1].trim();
+            if (partes.length >= 3) {
+              comentarioCancion = partes.slice(2).join("::").trim();
+            }
+          } else {
+            urlAudio = partes[0].trim();
+          }
+
+          const fila = document.createElement("div");
+          fila.className = "fila-vinilo";
+          fila.innerHTML = `
+            <div class="vinilo-mini"></div>
+            <div class="fila-vinilo-info">
+              <div class="fila-vinilo-titulo">🎵 ${nombreCancion}</div>
+              ${comentarioCancion ? `<div class="fila-vinilo-comentario">${comentarioCancion}</div>` : ""}
+            </div>
+            <button type="button" class="fila-vinilo-btn">▶ Play</button>
+          `;
+
+          const audio = new Audio(urlAudio);
+          const disco = fila.querySelector(".vinilo-mini");
+          const boton = fila.querySelector(".fila-vinilo-btn");
+
+          audiosEnDia.push({ audio, disco, boton });
+          audiosModal.push(audio);
+
+          const pausarOtros = () => {
+            audiosEnDia.forEach((otro) => {
+              if (otro.audio !== audio) {
+                otro.audio.pause();
+                otro.disco.classList.remove("girando");
+                otro.boton.textContent = "▶ Play";
+              }
+            });
+          };
+
+          boton.addEventListener("click", () => {
+            if (audio.paused) {
+              pausarOtros();
+              audio.play().catch((err) => {
+                console.error("Error al reproducir:", urlAudio, err);
+              });
+              disco.classList.add("girando");
+              boton.textContent = "❚❚ Pausa";
+            } else {
+              audio.pause();
+              disco.classList.remove("girando");
+              boton.textContent = "▶ Play";
+            }
+          });
+
+          audio.addEventListener("ended", () => {
+            disco.classList.remove("girando");
+            boton.textContent = "▶ Play";
+          });
+
+          contenedorLista.appendChild(fila);
+        });
+
+        cuerpo.appendChild(contenedorLista);
+      } else if (rawAudio) {
         const divAudio = document.createElement("div");
         divAudio.className = "contenedor-audio";
-
-        const driveId = obtenerIdDrive(info.audio_url);
+        const partesUnica = rawAudio.split("::");
+        const tituloUnica = partesUnica.length >= 2 ? partesUnica[0].trim() : "";
+        const urlUnica = (partesUnica.length >= 2 ? partesUnica[1] : partesUnica[0]).trim();
+        const driveId = obtenerIdDrive(urlUnica);
 
         if (driveId) {
           divAudio.innerHTML = `
-            <div class="audio-label">🎵 Escucha esta canción para ti</div>
+            <div class="audio-label">🎵 ${tituloUnica || "Escucha esta canción para ti"}</div>
             <div class="vinilo-escena" id="viniloEscena">
               <div class="vinilo-aguja"></div>
               <div class="disco-vinilo">
@@ -1422,7 +1462,7 @@
           btnPlay.addEventListener("click", alternarGiro);
         } else {
           divAudio.innerHTML = `
-            <div class="audio-label">🎵 Toca el vinilo para escuchar</div>
+            <div class="audio-label">🎵 ${tituloUnica || "Toca el vinilo para escuchar"}</div>
             <div class="vinilo-escena" id="viniloEscena">
               <div class="vinilo-aguja"></div>
               <div class="disco-vinilo">
@@ -1430,7 +1470,7 @@
               </div>
             </div>
             <button type="button" class="btn-vinilo-play" id="btnViniloPlay">▶ Reproducir canción</button>
-            <audio id="reproductorOculto" class="audio-oculto" preload="metadata" src="${info.audio_url}"></audio>
+            <audio id="reproductorOculto" class="audio-oculto" preload="metadata" src="${urlUnica}"></audio>
           `;
 
           cuerpo.appendChild(divAudio);
@@ -1438,6 +1478,7 @@
           const escena = divAudio.querySelector("#viniloEscena");
           const btnPlay = divAudio.querySelector("#btnViniloPlay");
           const audioEl = divAudio.querySelector("#reproductorOculto");
+          audiosModal.push(audioEl);
 
           const alternarAudio = () => {
             if (audioEl.paused) {
@@ -1459,52 +1500,121 @@
             btnPlay.textContent = "▶ Volver a escuchar";
           });
         }
-      }            // 4. Encuesta (solo si existe)
-      if (info.encuesta_pregunta && info.encuesta_opciones) {
-        const opciones = info.encuesta_opciones.split(",").map(op => op.trim()).filter(Boolean);
-        if (opciones.length > 0) {
-          const divEncuesta = document.createElement("div");
-          divEncuesta.className = "contenedor-encuesta";
+      }
 
-          const preg = document.createElement("div");
-          preg.className = "encuesta-pregunta";
-          preg.textContent = `💌 ${info.encuesta_pregunta}`;
-          divEncuesta.appendChild(preg);
+      // 6. Encuesta (opciones o texto libre guardado en Google Sheets)
+      const preguntaRaw = (info.encuesta_pregunta || "").trim();
+      const opcionesRaw = (info.encuesta_opciones || "").trim();
 
-          const lista = document.createElement("div");
-          lista.className = "opciones-lista";
+      if (preguntaRaw) {
+        const esTextoLibre = /\[texto\]/i.test(preguntaRaw) || !opcionesRaw;
+        const preguntaLimpia = preguntaRaw.replace(/\[texto\]/gi, "").trim();
 
-          const confirmacion = document.createElement("div");
-          confirmacion.className = "confirmacion-voto";
+        const divEncuesta = document.createElement("div");
+        divEncuesta.className = "contenedor-encuesta";
+
+        const preg = document.createElement("div");
+        preg.className = "encuesta-pregunta";
+        preg.textContent = `💌 ${preguntaLimpia}`;
+        divEncuesta.appendChild(preg);
+
+        const confirmacion = document.createElement("div");
+        confirmacion.className = "confirmacion-voto";
+
+        const enviarASheets = (valorRespuesta) => {
+          if (!SCRIPT_URL) return;
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              dia: dia,
+              pregunta: preguntaLimpia,
+              respuesta: valorRespuesta
+            })
+          }).catch((err) => console.error("Error enviando respuesta:", err));
+        };
+
+        if (esTextoLibre) {
+          const textarea = document.createElement("textarea");
+          textarea.className = "encuesta-textarea";
+          textarea.placeholder = "Escribe tu respuesta aquí...";
           if (votosGuardados[dia]) {
-            confirmacion.textContent = `✓ Elegiste: ${votosGuardados[dia]}`;
+            textarea.value = votosGuardados[dia];
+          }
+
+          const btnEnviar = document.createElement("button");
+          btnEnviar.type = "button";
+          btnEnviar.className = "btn-enviar-respuesta";
+          btnEnviar.textContent = votosGuardados[dia] ? "Actualizar respuesta ♥" : "Guardar respuesta ♥";
+
+          if (votosGuardados[dia]) {
+            confirmacion.textContent = "✓ Tu respuesta quedó guardada";
             confirmacion.classList.add("visible");
           }
 
-          opciones.forEach(opcion => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn-opcion";
-            if (votosGuardados[dia] === opcion) {
-              btn.classList.add("seleccionada");
+          btnEnviar.addEventListener("click", () => {
+            const textoResp = textarea.value.trim();
+            if (!textoResp) {
+              textarea.focus();
+              return;
             }
-            btn.innerHTML = `<span>${opcion}</span><span>♥</span>`;
+            btnEnviar.disabled = true;
+            btnEnviar.textContent = "Guardando...";
 
-            btn.addEventListener("click", () => {
-              lista.querySelectorAll(".btn-opcion").forEach(b => b.classList.remove("seleccionada"));
-              btn.classList.add("seleccionada");
-              votosGuardados[dia] = opcion;
-              localStorage.setItem("adviento_votos", JSON.stringify(votosGuardados));
-              confirmacion.textContent = `✓ Elegiste: ${opcion}`;
+            votosGuardados[dia] = textoResp;
+            localStorage.setItem("adviento_votos", JSON.stringify(votosGuardados));
+            enviarASheets(textoResp);
+
+            setTimeout(() => {
+              btnEnviar.disabled = false;
+              btnEnviar.textContent = "Actualizar respuesta ♥";
+              confirmacion.textContent = "✓ Respuesta enviada y guardada";
               confirmacion.classList.add("visible");
-            });
-
-            lista.appendChild(btn);
+            }, 500);
           });
 
-          divEncuesta.appendChild(lista);
+          divEncuesta.appendChild(textarea);
+          divEncuesta.appendChild(btnEnviar);
           divEncuesta.appendChild(confirmacion);
           cuerpo.appendChild(divEncuesta);
+        } else {
+          const opciones = opcionesRaw.split(",").map(op => op.trim()).filter(Boolean);
+          if (opciones.length > 0) {
+            const lista = document.createElement("div");
+            lista.className = "opciones-lista";
+
+            if (votosGuardados[dia]) {
+              confirmacion.textContent = `✓ Elegiste: ${votosGuardados[dia]}`;
+              confirmacion.classList.add("visible");
+            }
+
+            opciones.forEach(opcion => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn-opcion";
+              if (votosGuardados[dia] === opcion) {
+                btn.classList.add("seleccionada");
+              }
+              btn.innerHTML = `<span>${opcion}</span><span>♥</span>`;
+
+              btn.addEventListener("click", () => {
+                lista.querySelectorAll(".btn-opcion").forEach(b => b.classList.remove("seleccionada"));
+                btn.classList.add("seleccionada");
+                votosGuardados[dia] = opcion;
+                localStorage.setItem("adviento_votos", JSON.stringify(votosGuardados));
+                enviarASheets(opcion);
+                confirmacion.textContent = `✓ Elegiste: ${opcion}`;
+                confirmacion.classList.add("visible");
+              });
+
+              lista.appendChild(btn);
+            });
+
+            divEncuesta.appendChild(lista);
+            divEncuesta.appendChild(confirmacion);
+            cuerpo.appendChild(divEncuesta);
+          }
         }
       }
 
@@ -1512,9 +1622,9 @@
     }
 
     function cerrarModal() {
+      detenerAudiosActivos();
       const overlay = document.getElementById("modalOverlay");
       overlay.classList.remove("activo");
-      // Detener audios/iframes al cerrar la tarjeta
       document.getElementById("modalCuerpo").innerHTML = "";
     }
 
