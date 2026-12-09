@@ -836,6 +836,8 @@
       }
     }
 
+    
+
     /* Encuesta interactiva */
     .contenedor-encuesta {
       background: #fdf6ec;
@@ -991,7 +993,7 @@
     // Enlace CSV de tu Google Sheets
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzIqHGTXXXa0JNwN2kEVD_hIFTJa_hMaGZzyw1EkakMeUFrav0qSQz1mL7qrnh8ymaGzL049TD8dOF/pub?output=csv";
 
-    // Enlace de Google Apps Script para guardar respuestas
+    // Enlace de Google Apps Script para guardar respuestas (opcional)
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec";
 
     // Cambiar a true si quieres que solo pueda abrir cada día cuando llegue esa fecha en diciembre
@@ -1520,7 +1522,9 @@
         }
       }
 
-      // 6. Encuesta (opciones o texto libre guardado en Google Sheets)
+      
+
+      // 6. Encuesta (opciones o texto libre)
       const preguntaRaw = (info.encuesta_pregunta || "").trim();
       const opcionesRaw = (info.encuesta_opciones || "").trim();
 
@@ -1550,7 +1554,7 @@
               pregunta: preguntaLimpia,
               respuesta: valorRespuesta
             })
-          }).catch((err) => console.error("Error enviando respuesta:", err));
+          }).catch(() => {});
         };
 
         if (esTextoLibre) {
@@ -1589,7 +1593,7 @@
               btnEnviar.textContent = "Actualizar respuesta ♥";
               confirmacion.textContent = "✓ Respuesta enviada y guardada";
               confirmacion.classList.add("visible");
-            }, 500);
+            }, 400);
           });
 
           divEncuesta.appendChild(textarea);
