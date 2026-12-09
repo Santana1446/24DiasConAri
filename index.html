@@ -1090,41 +1090,54 @@
       return url;
     }
 
+    function procesarTextoCSV(texto) {
+      const filas = parseCSV(texto);
+      if (filas.length > 1) {
+        const encabezados = filas[0].map(h => h.toLowerCase().trim());
+        for (let i = 1; i < filas.length; i++) {
+          const fila = filas[i];
+          const obj = {};
+          encabezados.forEach((col, idx) => {
+            obj[col] = fila[idx] || "";
+          });
+          const numDia = parseInt(obj.dia, 10);
+          if (numDia >= 1 && numDia <= 24) {
+            datosDias[numDia] = obj;
+          }
+        }
+      }
+      document.getElementById("estadoCarga").style.display = "none";
+      renderizarCalendario();
+    }
+
     async function cargarDatos() {
+      const estadoCargaEl = document.getElementById("estadoCarga");
       const controlador = new AbortController();
+      let yaRenderizo = false;
+
+      const mostrarAvisoSinColgar = () => {
+        if (yaRenderizo) return;
+        yaRenderizo = true;
+        estadoCargaEl.innerHTML = 'La hoja está tardando más de lo normal... <button type="button" onclick="cargarDatos()" style="margin-left:8px;padding:4px 10px;border-radius:8px;border:none;background:#f4d03f;color:#4a0404;font-weight:700;cursor:pointer;">Reintentar</button>';
+        renderizarCalendario();
+      };
+
       const limiteTiempo = setTimeout(() => {
         controlador.abort();
-        document.getElementById("estadoCarga").style.display = "none";
-        renderizarCalendario();
-      }, 5000);
+        mostrarAvisoSinColgar();
+      }, 15000);
 
       try {
         const respuesta = await fetch(`${CSV_URL}&t=${Date.now()}`, {
           signal: controlador.signal
         });
         const texto = await respuesta.text();
-        const filas = parseCSV(texto);
-
-        if (filas.length > 1) {
-          const encabezados = filas[0].map(h => h.toLowerCase().trim());
-          for (let i = 1; i < filas.length; i++) {
-            const fila = filas[i];
-            const obj = {};
-            encabezados.forEach((col, idx) => {
-              obj[col] = fila[idx] || "";
-            });
-            const numDia = parseInt(obj.dia, 10);
-            if (numDia >= 1 && numDia <= 24) {
-              datosDias[numDia] = obj;
-            }
-          }
-        }
-      } catch (error) {
-        console.error("Error leyendo la hoja o tiempo agotado:", error);
-      } finally {
         clearTimeout(limiteTiempo);
-        document.getElementById("estadoCarga").style.display = "none";
-        renderizarCalendario();
+        procesarTextoCSV(texto);
+      } catch (error) {
+        clearTimeout(limiteTiempo);
+        console.error("Error leyendo la hoja o tiempo agotado:", error);
+        mostrarAvisoSinColgar();
       }
     }
 
