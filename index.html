@@ -1591,27 +1591,31 @@
         }
       }
 
-      // 4. Encuesta (solo si existe)
-      if (info.encuesta_pregunta && info.encuesta_opciones) {
-        const opciones = info.encuesta_opciones.split(/[,|;]/).map(op => op.trim()).filter(Boolean);
+      // 4. Encuesta (opciones + respuesta libre)
+      if (info.encuesta_pregunta) {
+        const opciones = (info.encuesta_opciones || "")
+          .split(/[,|;]/)
+          .map(op => op.trim())
+          .filter(Boolean);
+
+        const divEncuesta = document.createElement("div");
+        divEncuesta.className = "contenedor-encuesta";
+
+        const preg = document.createElement("div");
+        preg.className = "encuesta-pregunta";
+        preg.textContent = `💌 ${info.encuesta_pregunta}`;
+        divEncuesta.appendChild(preg);
+
+        const confirmacion = document.createElement("div");
+        confirmacion.className = "confirmacion-voto";
+        if (votosGuardados[dia]) {
+          confirmacion.textContent = `✓ Guardado: ${votosGuardados[dia]}`;
+          confirmacion.classList.add("visible");
+        }
+
         if (opciones.length > 0) {
-          const divEncuesta = document.createElement("div");
-          divEncuesta.className = "contenedor-encuesta";
-
-          const preg = document.createElement("div");
-          preg.className = "encuesta-pregunta";
-          preg.textContent = `💌 ${info.encuesta_pregunta}`;
-          divEncuesta.appendChild(preg);
-
           const lista = document.createElement("div");
           lista.className = "opciones-lista";
-
-          const confirmacion = document.createElement("div");
-          confirmacion.className = "confirmacion-voto";
-          if (votosGuardados[dia]) {
-            confirmacion.textContent = `✓ Elegiste: ${votosGuardados[dia]}`;
-            confirmacion.classList.add("visible");
-          }
 
           opciones.forEach(opcion => {
             const btn = document.createElement("button");
@@ -1636,13 +1640,59 @@
           });
 
           divEncuesta.appendChild(lista);
-          divEncuesta.appendChild(confirmacion);
-          cuerpo.appendChild(divEncuesta);
         }
-      }
 
-      overlay.classList.add("activo");
-    }
+        // Espacio para respuesta libre
+        const cajaLibre = document.createElement("div");
+        cajaLibre.style.marginTop = "10px";
+        cajaLibre.style.display = "flex";
+        cajaLibre.style.flexDirection = "column";
+        cajaLibre.style.gap = "8px";
+
+        const inputLibre = document.createElement("textarea");
+        inputLibre.rows = 2;
+        inputLibre.placeholder = "Escribe aquí tu respuesta...";
+        inputLibre.style.width = "100%";
+        inputLibre.style.padding = "10px 12px";
+        inputLibre.style.borderRadius = "10px";
+        inputLibre.style.border = "1.5px solid #d4a373";
+        inputLibre.style.background = "#ffffff";
+        inputLibre.style.color = "#2c1810";
+        inputLibre.style.fontFamily = "'Poppins', sans-serif";
+        inputLibre.style.fontSize = "0.88rem";
+
+        const btnEnviarLibre = document.createElement("button");
+        btnEnviarLibre.type = "button";
+        btnEnviarLibre.textContent = "Enviar respuesta";
+        btnEnviarLibre.style.padding = "10px 14px";
+        btnEnviarLibre.style.borderRadius = "10px";
+        btnEnviarLibre.style.border = "none";
+        btnEnviarLibre.style.background = "linear-gradient(135deg, #9e0b0f, #c1121f)";
+        btnEnviarLibre.style.color = "#fff8f0";
+        btnEnviarLibre.style.fontFamily = "'Poppins', sans-serif";
+        btnEnviarLibre.style.fontWeight = "600";
+        btnEnviarLibre.style.fontSize = "0.88rem";
+        btnEnviarLibre.style.cursor = "pointer";
+
+        btnEnviarLibre.addEventListener("click", async () => {
+          const texto = inputLibre.value.trim();
+          if (!texto) return;
+          btnEnviarLibre.disabled = true;
+          votosGuardados[dia] = texto;
+          guardarVotos();
+          confirmacion.textContent = `✓ Guardado: ${texto}`;
+          confirmacion.classList.add("visible");
+          await enviarVotoScript(dia, info.encuesta_pregunta, texto);
+          inputLibre.value = "";
+          btnEnviarLibre.disabled = false;
+        });
+
+        cajaLibre.appendChild(inputLibre);
+        cajaLibre.appendChild(btnEnviarLibre);
+        divEncuesta.appendChild(cajaLibre);
+        divEncuesta.appendChild(confirmacion);
+        cuerpo.appendChild(divEncuesta);
+      }
 
     function cerrarModal() {
       detenerReproducciones();
