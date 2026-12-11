@@ -372,6 +372,120 @@
       display: block;
     }
 
+    /* Sorpresa: 100 idiomas en movimiento */
+    .contenedor-idiomas {
+      width: 100%;
+      background: linear-gradient(155deg, #3b0508, #6e080d 55%, #2d0204);
+      border: 2px solid var(--dorado);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .idiomas-destacado {
+      background: rgba(255, 248, 240, 0.96);
+      color: #5c0306;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      border: 1.5px solid #e6ccb2;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .idiomas-destacado-frase {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #9e0b0f;
+    }
+
+    .idiomas-destacado-meta {
+      font-size: 0.76rem;
+      color: #6b442a;
+      font-weight: 600;
+    }
+
+    .idiomas-pista-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+
+    .idiomas-fila {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+      animation: moverIdiomasIzq 36s linear infinite;
+    }
+
+    .idiomas-fila.reversa {
+      animation: moverIdiomasDer 42s linear infinite;
+    }
+
+    .contenedor-idiomas.pausado .idiomas-fila {
+      animation-play-state: paused;
+    }
+
+    .chip-idioma {
+      background: rgba(255, 248, 240, 0.14);
+      color: #fff8f0;
+      border: 1px solid rgba(244, 208, 63, 0.55);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .chip-idioma:hover,
+    .chip-idioma.activo {
+      background: var(--dorado);
+      color: #4a0404;
+      transform: scale(1.06);
+    }
+
+    .idiomas-controles {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-idioma-accion {
+      background: rgba(255, 248, 240, 0.16);
+      color: var(--dorado-suave);
+      border: 1px solid rgba(244, 208, 63, 0.5);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes moverIdiomasIzq {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes moverIdiomasDer {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0); }
+    }
+
     /* Reproductor de audio estilo Vinilo Navideño */
     .contenedor-audio {
       background: linear-gradient(145deg, #fff5eb, #fae1dd);
@@ -1458,6 +1572,106 @@
         });
 
         cuerpo.appendChild(contenedorLista);
+      }
+
+	// Extra: 100 idiomas animados desde Google Sheets usando [idiomas]
+      const etiquetaIdiomas = "[idiomas]";
+      const mostrarIdiomas = textoCompleto.includes(etiquetaIdiomas);
+
+      if (mostrarIdiomas) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[idiomas\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[idiomas\]/gi, "").trim();
+        });
+
+        const fuenteIdiomas = info.idiomas_amor || info.mensaje || "";
+        const listaIdiomas = fuenteIdiomas
+          .split(/\||\n/)
+          .map(item => item.trim())
+          .filter(item => item && !item.toLowerCase().includes("[idiomas]"));
+
+        if (listaIdiomas.length > 0) {
+          const parsearIdioma = (raw) => {
+            const [frasePart, idiomaPart] = raw.split("::");
+            return {
+              frase: (frasePart || "").trim(),
+              idioma: (idiomaPart || "Con todo mi amor").trim()
+            };
+          };
+
+          const itemsParseados = listaIdiomas.map(parsearIdioma);
+          const mitad = Math.ceil(itemsParseados.length / 2);
+          const filaA = itemsParseados.slice(0, mitad);
+          const filaB = itemsParseados.slice(mitad).length ? itemsParseados.slice(mitad) : filaA;
+
+          const divIdiomas = document.createElement("div");
+          divIdiomas.className = "contenedor-idiomas";
+
+          const destacado = document.createElement("div");
+          destacado.className = "idiomas-destacado";
+          destacado.innerHTML = `
+            <div class="idiomas-destacado-frase" id="idiomaFrase">${itemsParseados[0].frase}</div>
+            <div class="idiomas-destacado-meta" id="idiomaMeta">${itemsParseados[0].idioma} · Toca un idioma</div>
+          `;
+
+          const pistaWrap = document.createElement("div");
+          pistaWrap.className = "idiomas-pista-wrap";
+
+          const crearFila = (arr, reversa = false) => {
+            const fila = document.createElement("div");
+            fila.className = reversa ? "idiomas-fila reversa" : "idiomas-fila";
+            // Duplicamos para que el bucle continuo no tenga corte
+            [...arr, ...arr].forEach(entry => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "chip-idioma";
+              chip.textContent = entry.frase;
+              chip.addEventListener("click", () => {
+                divIdiomas.querySelectorAll(".chip-idioma").forEach(c => c.classList.remove("activo"));
+                chip.classList.add("activo");
+                destacado.querySelector("#idiomaFrase").textContent = entry.frase;
+                destacado.querySelector("#idiomaMeta").textContent = entry.idioma;
+              });
+              fila.appendChild(chip);
+            });
+            return fila;
+          };
+
+          pistaWrap.appendChild(crearFila(filaA, false));
+          pistaWrap.appendChild(crearFila(filaB, true));
+
+          const controles = document.createElement("div");
+          controles.className = "idiomas-controles";
+
+          const btnRandom = document.createElement("button");
+          btnRandom.type = "button";
+          btnRandom.className = "btn-idioma-accion";
+          btnRandom.textContent = "✨ Idioma al azar";
+          btnRandom.addEventListener("click", () => {
+            const elegido = itemsParseados[Math.floor(Math.random() * itemsParseados.length)];
+            destacado.querySelector("#idiomaFrase").textContent = elegido.frase;
+            destacado.querySelector("#idiomaMeta").textContent = elegido.idioma;
+          });
+
+          const btnPausa = document.createElement("button");
+          btnPausa.type = "button";
+          btnPausa.className = "btn-idioma-accion";
+          btnPausa.textContent = "⏸ Pausar";
+          btnPausa.addEventListener("click", () => {
+            const pausado = divIdiomas.classList.toggle("pausado");
+            btnPausa.textContent = pausado ? "▶ Mover" : "⏸ Pausar";
+          });
+
+          controles.appendChild(btnRandom);
+          controles.appendChild(btnPausa);
+
+          divIdiomas.appendChild(destacado);
+          divIdiomas.appendChild(pistaWrap);
+          divIdiomas.appendChild(controles);
+          cuerpo.appendChild(divIdiomas);
+        }
       }
 
       // Extra: Girasol animado usando la etiqueta oculta [girasol]
