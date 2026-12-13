@@ -372,6 +372,69 @@
       display: block;
     }
 
+	/* Sorpresa: Termómetro de hoy */
+    .contenedor-termometro {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .termometro-opciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .termometro-btn {
+      background: #fffdf9;
+      color: #5c0306;
+      border: 1.5px solid #e6ccb2;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .termometro-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--dorado, #d4ac0d);
+    }
+
+    .termometro-btn.activo {
+      background: linear-gradient(135deg, #f4d03f, #d4ac0d);
+      color: #4a0404;
+      border-color: #d4ac0d;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .termometro-respuesta {
+      background: #fffdf9;
+      border: 1.5px solid #e6ccb2;
+      border-radius: 12px;
+      padding: 14px;
+      color: #5c0306;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      text-align: center;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .termometro-placeholder {
+      color: #8c6249;
+      font-style: italic;
+      font-size: 0.85rem;
+    }
+
     /* Sorpresa: 100 idiomas en movimiento */
     .contenedor-idiomas {
       width: 100%;
@@ -1899,6 +1962,61 @@
           });
 
           cuerpo.appendChild(divCapsula);
+        }
+      }
+
+	// Extra: Termómetro de hoy usando [termometro]
+      const etiquetaTermometro = "[termometro]";
+      const mostrarTermometro = textoCompleto.includes(etiquetaTermometro);
+
+      if (mostrarTermometro) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[termometro\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[termometro\]/gi, "").trim();
+        });
+
+        const fuenteTermometro = info.termometro_hoy || "";
+        const niveles = fuenteTermometro
+          .split(/\||\n/)
+          .map(item => item.trim())
+          .filter(Boolean);
+
+        if (niveles.length > 0) {
+          const divTermometro = document.createElement("div");
+          divTermometro.className = "contenedor-termometro";
+
+          const divBotones = document.createElement("div");
+          divBotones.className = "termometro-opciones";
+
+          const divRespuesta = document.createElement("div");
+          divRespuesta.className = "termometro-respuesta";
+          divRespuesta.innerHTML = `<span class="termometro-placeholder">Toca cómo te sientes hoy...</span>`;
+
+          niveles.forEach(raw => {
+            const partes = raw.split("::");
+            const etiqueta = (partes[0] || "").trim();
+            const frase = (partes[1] || "").trim();
+            if (!etiqueta) return;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "termometro-btn";
+            btn.textContent = etiqueta;
+
+            btn.addEventListener("click", () => {
+              divBotones.querySelectorAll(".termometro-btn").forEach(b => b.classList.remove("activo"));
+              btn.classList.add("activo");
+              divRespuesta.textContent = frase || etiqueta;
+            });
+
+            divBotones.appendChild(btn);
+          });
+
+          divTermometro.appendChild(divBotones);
+          divTermometro.appendChild(divRespuesta);
+          cuerpo.appendChild(divTermometro);
         }
       }
 
