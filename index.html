@@ -2059,7 +2059,8 @@
 
 	// Extra: Rasca 4x4 de 3 iguales (consolación 2/3) + envío a hoja de respuestas
       const etiquetaRasca = "[rasca]";
-      if (textoCompleto.includes(etiquetaRasca)) {
+      const textoActual = `${titulo?.textContent || ""} ${cuerpo?.textContent || ""} ${info?.mensaje || ""}`;
+      if (textoActual.includes(etiquetaRasca)) {
         if (titulo.textContent) {
           titulo.textContent = titulo.textContent.replace(/\[rasca\]/gi, "").trim();
         }
@@ -2067,7 +2068,13 @@
           p.textContent = (p.textContent || "").replace(/\[rasca\]/gi, "").trim();
         });
 
-        const basePremios = (info.rasca_dia || "")
+        const fuenteRasca =
+          info?.rasca_dia ||
+          info?.rascar_dia ||
+          info?.RASCA_DIA ||
+          "";
+
+        const basePremios = String(fuenteRasca)
           .split(/\||\n/)
           .map(s => s.trim())
           .filter(Boolean)
@@ -2075,6 +2082,10 @@
             const [clave, desc] = raw.split("::").map(x => (x || "").trim());
             return { id: clave || desc, label: desc || clave };
           });
+
+        if (!basePremios.length) {
+          console.warn("[rasca] No se encontraron premios en info.rasca_dia / rascar_dia:", info);
+        }
 
         if (basePremios.length > 0) {
           const TOTAL_CELDAS = 16;
