@@ -355,61 +355,213 @@
       color: #3a2016;
     }
 
-    /* Foto adaptada */
-    .contenedor-foto {
+/* Sorpresa: Rasca 4x4 (3 iguales, consolación 2/3) */
+    .rasca-4x4-wrap {
       width: 100%;
-      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .rasca-4x4-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+
+    .rasca-celda {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
       overflow: hidden;
-      border: 2px solid #e6ccb2;
-      background: #f5ebe0;
+      border: 1.5px solid #e6ccb2;
+      background: #fffdf9;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
     }
 
-    .contenedor-foto img {
+    .rasca-celda-premio {
       width: 100%;
-      height: auto;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
+      height: 100%;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #5c0306;
+      font-size: 0.68rem;
+      line-height: 1.15;
+      font-weight: 700;
     }
 
-	/* Sorpresa: Termómetro de hoy */
+    .rasca-celda-icono {
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+    }
+
+    .rasca-celda.ganadora {
+      border-color: #f4d03f;
+      box-shadow: 0 0 0 2px #f4d03f, 0 6px 16px rgba(244, 208, 63, 0.45);
+    }
+
+    .rasca-celda-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .rasca-celda.abierta .rasca-celda-canvas {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rasca-4x4-progreso {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: #fff8f0;
+    }
+
+    .rasca-chip {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(230, 204, 178, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .rasca-4x4-estado {
+      text-align: center;
+      font-size: 0.86rem;
+      color: #fffdf9;
+      background: rgba(92, 3, 6, 0.55);
+      border: 1px solid #e6ccb2;
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+	/* Sorpresa: Termómetro de hoy (con tubo y bulbo) */
     .contenedor-termometro {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 6px;
+      gap: 14px;
+      margin-top: 8px;
     }
 
-    .termometro-opciones {
+    .termometro-visual {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      align-items: stretch;
       justify-content: center;
+      gap: 18px;
+      padding: 8px 4px;
+    }
+
+    /* Estructura del termómetro */
+    .termometro-grafico {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 46px;
+      flex-shrink: 0;
+    }
+
+    .termometro-tubo {
+      width: 20px;
+      height: 195px;
+      background: #fffdf9;
+      border: 2.5px solid #e6ccb2;
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Marcas de medición en el vidrio */
+    .termometro-tubo::after {
+      content: "";
+      position: absolute;
+      inset: 14px 3px 10px auto;
+      width: 6px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(92, 3, 6, 0.35) 0px,
+        rgba(92, 3, 6, 0.35) 2px,
+        transparent 2px,
+        transparent 24px
+      );
+      pointer-events: none;
+    }
+
+    .termometro-mercurio {
+      width: 100%;
+      height: 14%;
+      background: linear-gradient(to top, #b71c1c, #f4d03f);
+      transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .termometro-bulbo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #b71c1c;
+      border: 2.5px solid #e6ccb2;
+      margin-top: -5px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: transform 0.3s ease, background 0.4s ease;
+    }
+
+    .termometro-bulbo.latido {
+      transform: scale(1.12);
+    }
+
+    /* Niveles al costado derecho (de arriba hacia abajo: más caliente a más frío) */
+    .termometro-niveles {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 1;
+      max-width: 220px;
     }
 
     .termometro-btn {
       background: #fffdf9;
       color: #5c0306;
       border: 1.5px solid #e6ccb2;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
       font-weight: 600;
+      text-align: left;
       cursor: pointer;
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    .termometro-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--dorado, #d4ac0d);
     }
 
     .termometro-btn.activo {
       background: linear-gradient(135deg, #f4d03f, #d4ac0d);
       color: #4a0404;
       border-color: #d4ac0d;
+      transform: translateX(4px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -433,6 +585,23 @@
       color: #8c6249;
       font-style: italic;
       font-size: 0.85rem;
+    }
+
+    /* Foto adaptada */
+    .contenedor-foto {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #e6ccb2;
+      background: #f5ebe0;
+    }
+
+    .contenedor-foto img {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
     }
 
     /* Sorpresa: 100 idiomas en movimiento */
@@ -1852,6 +2021,327 @@
         }
       }
 
+	// Extra: Termómetro de hoy usando [termometro]
+      const etiquetaTermometro = "[termometro]";
+      const mostrarTermometro = textoCompleto.includes(etiquetaTermometro);
+
+      if (mostrarTermometro) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[termometro\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[termometro\]/gi, "").trim();
+        });
+
+        const fuenteTermometro = info.termometro_hoy || "";
+        const niveles = fuenteTermometro
+          .split(/\||\n/)
+          .map(item => item.trim())
+          .filter(Boolean);
+
+        if (niveles.length > 0) {
+          const divTermometro = document.createElement("div");
+          divTermometro.className = "contenedor-termometro";
+
+          const divVisual = document.createElement("div");
+          divVisual.className = "termometro-visual";
+
+          // Gráfico del termómetro (tubo + mercurio + bulbo)
+          const divGrafico = document.createElement("div");
+          divGrafico.className = "termometro-grafico";
+          divGrafico.innerHTML = `
+            <div class="termometro-tubo">
+              <div class="termometro-mercurio"></div>
+            </div>
+            <div class="termometro-bulbo">🌡️</div>
+          `;
+
+          const mercurio = divGrafico.querySelector(".termometro-mercurio");
+          const bulbo = divGrafico.querySelector(".termometro-bulbo");
+
+          // Columna de niveles (el primero queda abajo y el último arriba)
+          const divNiveles = document.createElement("div");
+          divNiveles.className = "termometro-niveles";
+
+          const divRespuesta = document.createElement("div");
+          divRespuesta.className = "termometro-respuesta";
+          divRespuesta.innerHTML = `<span class="termometro-placeholder">Marca tu temperatura de hoy...</span>`;
+
+          // Colores según qué tan arriba sube el termómetro
+          const coloresNivel = [
+            "linear-gradient(to top, #3b82f6, #93c5fd)", // frío
+            "linear-gradient(to top, #6366f1, #a5b4fc)", // nublado
+            "linear-gradient(to top, #f59e0b, #fde047)", // tibio
+            "linear-gradient(to top, #ea580c, #facc15)", // cálido
+            "linear-gradient(to top, #b91c1c, #f4d03f)"  // máximo
+          ];
+
+          niveles.forEach((raw, idx) => {
+            const partes = raw.split("::");
+            const etiqueta = (partes[0] || "").trim();
+            const frase = (partes[1] || "").trim();
+            if (!etiqueta) return;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "termometro-btn";
+            btn.textContent = etiqueta;
+
+            btn.addEventListener("click", () => {
+              divNiveles.querySelectorAll(".termometro-btn").forEach(b => b.classList.remove("activo"));
+              btn.classList.add("activo");
+
+              // Calcula porcentaje de llenado del tubo (entre 20% y 100%)
+              const porcentaje = Math.round(((idx + 1) / niveles.length) * 80) + 20;
+              mercurio.style.height = `${porcentaje}%`;
+
+              const colorActual = coloresNivel[Math.min(idx, coloresNivel.length - 1)];
+              mercurio.style.background = colorActual;
+
+              // Actualiza el emoji del bulbo con el primer símbolo de la etiqueta si existe
+              const primerSimbolo = Array.from(etiqueta)[0];
+              if (primerSimbolo && /\p{Emoji}/u.test(primerSimbolo)) {
+                bulbo.textContent = primerSimbolo;
+              }
+              bulbo.classList.remove("latido");
+              void bulbo.offsetWidth;
+              bulbo.classList.add("latido");
+
+              divRespuesta.textContent = frase || etiqueta;
+            });
+
+            divNiveles.appendChild(btn);
+          });
+
+          divVisual.appendChild(divGrafico);
+          divVisual.appendChild(divNiveles);
+          divTermometro.appendChild(divVisual);
+          divTermometro.appendChild(divRespuesta);
+          cuerpo.appendChild(divTermometro);
+        }
+      }
+
+	// Extra: Rasca 4x4 de 3 iguales (consolación 2/3) + envío a hoja de respuestas
+      const etiquetaRasca = "[rasca]";
+      if (textoCompleto.includes(etiquetaRasca)) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[rasca\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[rasca\]/gi, "").trim();
+        });
+
+        const basePremios = (info.rasca_dia || "")
+          .split(/\||\n/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(raw => {
+            const [clave, desc] = raw.split("::").map(x => (x || "").trim());
+            return { id: clave || desc, label: desc || clave };
+          });
+
+        if (basePremios.length > 0) {
+          const TOTAL_CELDAS = 16;
+          const mazo = [];
+          for (let i = 0; i < TOTAL_CELDAS; i++) {
+            mazo.push({ ...basePremios[i % basePremios.length] });
+          }
+
+          // Mezcla aleatoria Fisher-Yates
+          for (let i = mazo.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [mazo[i], mazo[j]] = [mazo[j], mazo[i]];
+          }
+
+          const wrap = document.createElement("div");
+          wrap.className = "rasca-4x4-wrap";
+
+          const progreso = document.createElement("div");
+          progreso.className = "rasca-4x4-progreso";
+
+          const estado = document.createElement("div");
+          estado.className = "rasca-4x4-estado";
+          estado.textContent = "Raspa cuadritos para juntar 3 iguales (si llegas a 2/3 también ganas).";
+
+          const grid = document.createElement("div");
+          grid.className = "rasca-4x4-grid";
+
+          const conteo = {};
+          basePremios.forEach(p => { conteo[p.id] = 0; });
+
+          let abiertas = 0;
+          let finalizado = false;
+          let enviado = false;
+          const celdas = [];
+
+          const renderProgreso = () => {
+            progreso.innerHTML = basePremios
+              .map(p => `<span class="rasca-chip">${p.id}: ${conteo[p.id] || 0}/3</span>`)
+              .join("");
+          };
+
+          const enviarResultado = (premioGanado, modo, conteoActual) => {
+            if (enviado || typeof https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec === "undefined" || !https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec) return;
+            enviado = true;
+
+            const payload = {
+              tipo: "rasca_premio",
+              dia: dia,
+              premio: premioGanado,
+              modo: modo, // "3_iguales" o "consolacion_2_de_3"
+              abiertas: abiertas,
+              detalle_conteo: JSON.stringify(conteoActual),
+              fecha: new Date().toISOString()
+            };
+
+            fetch(URL_APPS_SCRIPT, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+          };
+
+          const bloquearResto = () => {
+            celdas.forEach(c => {
+              c.canvas.style.pointerEvents = "none";
+            });
+          };
+
+          const evaluarEstado = () => {
+            renderProgreso();
+
+            // 1) Victoria directa: 3 iguales
+            const ganador3 = basePremios.find(p => (conteo[p.id] || 0) >= 3);
+            if (ganador3) {
+              finalizado = true;
+              bloquearResto();
+              celdas.forEach(c => {
+                if (c.premio.id === ganador3.id && c.abierta) {
+                  c.el.classList.add("ganadora");
+                }
+              });
+              estado.textContent = `¡Ganaste 3/3! Premio: ${ganador3.id} — ${ganador3.label}`;
+              enviarResultado(`${ganador3.id} (${ganador3.label})`, "3_iguales", conteo);
+              return;
+            }
+
+            // 2) Revisar si todavía es posible llegar a 3 iguales
+            const restantes = TOTAL_CELDAS - abiertas;
+            const puedeAlcanzar3 = basePremios.some(p => (conteo[p.id] || 0) + restantes >= 3);
+
+            if (!puedeAlcanzar3 || abiertas === TOTAL_CELDAS) {
+              finalizado = true;
+              bloquearResto();
+
+              // Mejor candidato para consolación (prioriza 2/3)
+              const ordenados = [...basePremios].sort((a, b) => (conteo[b.id] || 0) - (conteo[a.id] || 0));
+              const mejor = ordenados[0];
+              const cantMejor = conteo[mejor.id] || 0;
+
+              celdas.forEach(c => {
+                if (c.premio.id === mejor.id && c.abierta) {
+                  c.el.classList.add("ganadora");
+                }
+              });
+
+              if (cantMejor >= 2) {
+                estado.textContent = `¡Premio por 2/3! Te llevas: ${mejor.id} — ${mejor.label}`;
+                enviarResultado(`${mejor.id} (${mejor.label})`, "consolacion_2_de_3", conteo);
+              } else {
+                estado.textContent = `Cerró en ${cantMejor}/3. Te llevas igual: ${mejor.id} — ${mejor.label}`;
+                enviarResultado(`${mejor.id} (${mejor.label})`, "consolacion_general", conteo);
+              }
+            }
+          };
+
+          mazo.forEach(premio => {
+            const el = document.createElement("div");
+            el.className = "rasca-celda";
+            el.innerHTML = `
+              <div class="rasca-celda-premio">
+                <span class="rasca-celda-icono">🎁</span>
+                <span>${premio.id}</span>
+              </div>
+              <canvas class="rasca-celda-canvas"></canvas>
+            `;
+
+            const canvas = el.querySelector(".rasca-celda-canvas");
+            const ctx = canvas.getContext("2d");
+            const item = { el, canvas, premio, abierta: false };
+            celdas.push(item);
+
+            let raspando = false;
+
+            const pintar = () => {
+              const r = el.getBoundingClientRect();
+              const w = Math.max(1, Math.round(r.width));
+              const h = Math.max(1, Math.round(r.height));
+              canvas.width = w;
+              canvas.height = h;
+              const grad = ctx.createLinearGradient(0, 0, w, h);
+              grad.addColorStop(0, "#f4d03f");
+              grad.addColorStop(1, "#a67c00");
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, w, h);
+              ctx.fillStyle = "#4a0404";
+              ctx.font = "700 11px sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("✦", w / 2, h / 2);
+            };
+
+            const raspar = (clientX, clientY) => {
+              if (finalizado || item.abierta) return;
+              const r = canvas.getBoundingClientRect();
+              const x = clientX - r.left;
+              const y = clientY - r.top;
+
+              ctx.globalCompositeOperation = "destination-out";
+              ctx.beginPath();
+              ctx.arc(x, y, 13, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalCompositeOperation = "source-over";
+
+              const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              let vacios = 0;
+              for (let i = 3; i < data.length; i += 16) {
+                if (data[i] < 128) vacios++;
+              }
+              if (vacios / (data.length / 16) > 0.45) {
+                item.abierta = true;
+                abiertas++;
+                el.classList.add("abierta");
+                conteo[premio.id] = (conteo[premio.id] || 0) + 1;
+                evaluarEstado();
+              }
+            };
+
+            canvas.addEventListener("pointerdown", e => {
+              if (finalizado || item.abierta) return;
+              raspando = true;
+              canvas.setPointerCapture(e.pointerId);
+              raspar(e.clientX, e.clientY);
+            });
+            canvas.addEventListener("pointermove", e => {
+              if (!raspando) return;
+              raspar(e.clientX, e.clientY);
+            });
+            canvas.addEventListener("pointerup", () => { raspando = false; });
+            canvas.addEventListener("pointercancel", () => { raspando = false; });
+
+            grid.appendChild(el);
+            requestAnimationFrame(pintar);
+          });
+
+          renderProgreso();
+          wrap.appendChild(progreso);
+          wrap.appendChild(grid);
+          wrap.appendChild(estado);
+          cuerpo.appendChild(wrap);
+        }
+      }
+
       // Extra: Girasol animado usando la etiqueta oculta [girasol]
       const etiquetaGirasol = "[girasol]";
       const mostrarGirasol = textoCompleto.includes(etiquetaGirasol);
@@ -1962,61 +2452,6 @@
           });
 
           cuerpo.appendChild(divCapsula);
-        }
-      }
-
-	// Extra: Termómetro de hoy usando [termometro]
-      const etiquetaTermometro = "[termometro]";
-      const mostrarTermometro = textoCompleto.includes(etiquetaTermometro);
-
-      if (mostrarTermometro) {
-        if (titulo.textContent) {
-          titulo.textContent = titulo.textContent.replace(/\[termometro\]/gi, "").trim();
-        }
-        cuerpo.querySelectorAll("p").forEach(p => {
-          p.textContent = (p.textContent || "").replace(/\[termometro\]/gi, "").trim();
-        });
-
-        const fuenteTermometro = info.termometro_hoy || "";
-        const niveles = fuenteTermometro
-          .split(/\||\n/)
-          .map(item => item.trim())
-          .filter(Boolean);
-
-        if (niveles.length > 0) {
-          const divTermometro = document.createElement("div");
-          divTermometro.className = "contenedor-termometro";
-
-          const divBotones = document.createElement("div");
-          divBotones.className = "termometro-opciones";
-
-          const divRespuesta = document.createElement("div");
-          divRespuesta.className = "termometro-respuesta";
-          divRespuesta.innerHTML = `<span class="termometro-placeholder">Toca cómo te sientes hoy...</span>`;
-
-          niveles.forEach(raw => {
-            const partes = raw.split("::");
-            const etiqueta = (partes[0] || "").trim();
-            const frase = (partes[1] || "").trim();
-            if (!etiqueta) return;
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "termometro-btn";
-            btn.textContent = etiqueta;
-
-            btn.addEventListener("click", () => {
-              divBotones.querySelectorAll(".termometro-btn").forEach(b => b.classList.remove("activo"));
-              btn.classList.add("activo");
-              divRespuesta.textContent = frase || etiqueta;
-            });
-
-            divBotones.appendChild(btn);
-          });
-
-          divTermometro.appendChild(divBotones);
-          divTermometro.appendChild(divRespuesta);
-          cuerpo.appendChild(divTermometro);
         }
       }
 
