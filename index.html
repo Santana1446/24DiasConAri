@@ -355,7 +355,24 @@
       color: #3a2016;
     }
 
-/* Sorpresa: Rasca 4x4 (3 iguales, consolación 2/3) */
+    /* Foto adaptada */
+    .contenedor-foto {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #e6ccb2;
+      background: #f5ebe0;
+    }
+
+    .contenedor-foto img {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
+	/* Sorpresa: Rasca 4x4 (3 iguales, consolación 2/3) */
     .rasca-4x4-wrap {
       width: 100%;
       display: flex;
@@ -447,121 +464,44 @@
       padding: 9px 12px;
     }
 
-	/* Sorpresa: Termómetro de hoy (con tubo y bulbo) */
+	/* Sorpresa: Termómetro de hoy */
     .contenedor-termometro {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-top: 8px;
+      gap: 12px;
+      margin-top: 6px;
     }
 
-    .termometro-visual {
+    .termometro-opciones {
       display: flex;
-      align-items: stretch;
-      justify-content: center;
-      gap: 18px;
-      padding: 8px 4px;
-    }
-
-    /* Estructura del termómetro */
-    .termometro-grafico {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      width: 46px;
-      flex-shrink: 0;
-    }
-
-    .termometro-tubo {
-      width: 20px;
-      height: 195px;
-      background: #fffdf9;
-      border: 2.5px solid #e6ccb2;
-      border-bottom: none;
-      border-radius: 12px 12px 0 0;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-
-    /* Marcas de medición en el vidrio */
-    .termometro-tubo::after {
-      content: "";
-      position: absolute;
-      inset: 14px 3px 10px auto;
-      width: 6px;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(92, 3, 6, 0.35) 0px,
-        rgba(92, 3, 6, 0.35) 2px,
-        transparent 2px,
-        transparent 24px
-      );
-      pointer-events: none;
-    }
-
-    .termometro-mercurio {
-      width: 100%;
-      height: 14%;
-      background: linear-gradient(to top, #b71c1c, #f4d03f);
-      transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease;
-      border-radius: 4px 4px 0 0;
-    }
-
-    .termometro-bulbo {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #b71c1c;
-      border: 2.5px solid #e6ccb2;
-      margin-top: -5px;
-      position: relative;
-      z-index: 2;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      transition: transform 0.3s ease, background 0.4s ease;
-    }
-
-    .termometro-bulbo.latido {
-      transform: scale(1.12);
-    }
-
-    /* Niveles al costado derecho (de arriba hacia abajo: más caliente a más frío) */
-    .termometro-niveles {
-      display: flex;
-      flex-direction: column-reverse;
-      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      flex: 1;
-      max-width: 220px;
+      justify-content: center;
     }
 
     .termometro-btn {
       background: #fffdf9;
       color: #5c0306;
       border: 1.5px solid #e6ccb2;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
-      text-align: left;
       cursor: pointer;
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .termometro-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--dorado, #d4ac0d);
     }
 
     .termometro-btn.activo {
       background: linear-gradient(135deg, #f4d03f, #d4ac0d);
       color: #4a0404;
       border-color: #d4ac0d;
-      transform: translateX(4px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -585,23 +525,6 @@
       color: #8c6249;
       font-style: italic;
       font-size: 0.85rem;
-    }
-
-    /* Foto adaptada */
-    .contenedor-foto {
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid #e6ccb2;
-      background: #f5ebe0;
-    }
-
-    .contenedor-foto img {
-      width: 100%;
-      height: auto;
-      max-height: 360px;
-      object-fit: cover;
-      display: block;
     }
 
     /* Sorpresa: 100 idiomas en movimiento */
@@ -2021,103 +1944,116 @@
         }
       }
 
-	// Extra: Termómetro de hoy usando [termometro]
-      const etiquetaTermometro = "[termometro]";
-      const mostrarTermometro = textoCompleto.includes(etiquetaTermometro);
+      // Extra: Girasol animado usando la etiqueta oculta [girasol]
+      const etiquetaGirasol = "[girasol]";
+      const mostrarGirasol = textoCompleto.includes(etiquetaGirasol);
 
-      if (mostrarTermometro) {
+      if (mostrarGirasol) {
         if (titulo.textContent) {
-          titulo.textContent = titulo.textContent.replace(/\[termometro\]/gi, "").trim();
+          titulo.textContent = titulo.textContent.replace(/\[girasol\]/gi, "").trim();
         }
         cuerpo.querySelectorAll("p").forEach(p => {
-          p.textContent = (p.textContent || "").replace(/\[termometro\]/gi, "").trim();
+          p.textContent = (p.textContent || "").replace(/\[girasol\]/gi, "").trim();
         });
 
-        const fuenteTermometro = info.termometro_hoy || "";
-        const niveles = fuenteTermometro
+        const divGirasol = document.createElement("div");
+        divGirasol.className = "contenedor-girasol";
+        divGirasol.innerHTML = `
+          <div class="girasol-titulo"> Una Sorpresa...🌻</div>
+          <div class="girasol-flor" id="florGirasol">
+            <div class="petalos-girasol">
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+              <div class="petalo"></div>
+            </div>
+            <div class="centro-girasol">✨</div>
+          </div>
+          <div class="girasol-sub">Toca el girasol para verlo girar</div>
+        `;
+        cuerpo.appendChild(divGirasol);
+
+        const flor = divGirasol.querySelector("#florGirasol");
+        divGirasol.addEventListener("click", () => {
+          flor.classList.remove("giro-especial");
+          void flor.offsetWidth;
+          flor.classList.add("giro-especial");
+        });
+      }
+
+	// Extra: Cápsula de fotos con pie de foto oculto usando [capsula]
+      const etiquetaCapsula = "[capsula]";
+      const mostrarCapsula = textoCompleto.includes(etiquetaCapsula);
+
+      if (mostrarCapsula) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[capsula\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[capsula\]/gi, "").trim();
+        });
+
+        const fuenteCapsula = info.capsula_fotos || "";
+        const listaFotos = fuenteCapsula
           .split(/\||\n/)
           .map(item => item.trim())
           .filter(Boolean);
 
-        if (niveles.length > 0) {
-          const divTermometro = document.createElement("div");
-          divTermometro.className = "contenedor-termometro";
+        if (listaFotos.length > 0) {
+          const divCapsula = document.createElement("div");
+          divCapsula.className = "contenedor-capsula";
 
-          const divVisual = document.createElement("div");
-          divVisual.className = "termometro-visual";
-
-          // Gráfico del termómetro (tubo + mercurio + bulbo)
-          const divGrafico = document.createElement("div");
-          divGrafico.className = "termometro-grafico";
-          divGrafico.innerHTML = `
-            <div class="termometro-tubo">
-              <div class="termometro-mercurio"></div>
-            </div>
-            <div class="termometro-bulbo">🌡️</div>
-          `;
-
-          const mercurio = divGrafico.querySelector(".termometro-mercurio");
-          const bulbo = divGrafico.querySelector(".termometro-bulbo");
-
-          // Columna de niveles (el primero queda abajo y el último arriba)
-          const divNiveles = document.createElement("div");
-          divNiveles.className = "termometro-niveles";
-
-          const divRespuesta = document.createElement("div");
-          divRespuesta.className = "termometro-respuesta";
-          divRespuesta.innerHTML = `<span class="termometro-placeholder">Marca tu temperatura de hoy...</span>`;
-
-          // Colores según qué tan arriba sube el termómetro
-          const coloresNivel = [
-            "linear-gradient(to top, #3b82f6, #93c5fd)", // frío
-            "linear-gradient(to top, #6366f1, #a5b4fc)", // nublado
-            "linear-gradient(to top, #f59e0b, #fde047)", // tibio
-            "linear-gradient(to top, #ea580c, #facc15)", // cálido
-            "linear-gradient(to top, #b91c1c, #f4d03f)"  // máximo
-          ];
-
-          niveles.forEach((raw, idx) => {
+          listaFotos.forEach(raw => {
             const partes = raw.split("::");
-            const etiqueta = (partes[0] || "").trim();
-            const frase = (partes[1] || "").trim();
-            if (!etiqueta) return;
+            let urlImg = (partes[0] || "").trim();
+            const pista = (partes[1] || "Toca para revelar este recuerdo").trim();
+            const historia = (partes[2] || "").trim();
 
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "termometro-btn";
-            btn.textContent = etiqueta;
-
-            btn.addEventListener("click", () => {
-              divNiveles.querySelectorAll(".termometro-btn").forEach(b => b.classList.remove("activo"));
-              btn.classList.add("activo");
-
-              // Calcula porcentaje de llenado del tubo (entre 20% y 100%)
-              const porcentaje = Math.round(((idx + 1) / niveles.length) * 80) + 20;
-              mercurio.style.height = `${porcentaje}%`;
-
-              const colorActual = coloresNivel[Math.min(idx, coloresNivel.length - 1)];
-              mercurio.style.background = colorActual;
-
-              // Actualiza el emoji del bulbo con el primer símbolo de la etiqueta si existe
-              const primerSimbolo = Array.from(etiqueta)[0];
-              if (primerSimbolo && /\p{Emoji}/u.test(primerSimbolo)) {
-                bulbo.textContent = primerSimbolo;
+            // Si ya tienes una función que convierte enlaces de Drive (ej. convertirUrlDrive), úsala aquí:
+            if (typeof convertirUrlDrive === "function") {
+              urlImg = convertirUrlDrive(urlImg);
+            } else {
+              const matchId = urlImg.match(/\/d\/([a-zA-Z0-9_-]+)/) || urlImg.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+              if (matchId && matchId[1]) {
+                urlImg = `https://lh3.googleusercontent.com/d/${matchId[1]}`;
               }
-              bulbo.classList.remove("latido");
-              void bulbo.offsetWidth;
-              bulbo.classList.add("latido");
+            }
 
-              divRespuesta.textContent = frase || etiqueta;
+            const card = document.createElement("div");
+            card.className = "polaroid-card";
+
+            card.innerHTML = `
+              <div class="polaroid-marco-img">
+                <img class="polaroid-img" src="${urlImg}" alt="Recuerdo oculto" loading="lazy">
+                <div class="polaroid-sello">
+                  <span class="polaroid-sello-badge">✨ Toca para revelar</span>
+                  <span class="polaroid-sello-pista">${pista}</span>
+                </div>
+              </div>
+              <div class="polaroid-pie">
+                <span class="polaroid-pie-oculto">🔒 Historia bloqueada hasta revelar la foto...</span>
+              </div>
+            `;
+
+            card.addEventListener("click", () => {
+              if (card.classList.contains("revelada")) return;
+              card.classList.add("revelada");
+              const pie = card.querySelector(".polaroid-pie");
+              pie.innerHTML = `<div class="polaroid-pie-texto">${historia || pista}</div>`;
             });
 
-            divNiveles.appendChild(btn);
+            divCapsula.appendChild(card);
           });
 
-          divVisual.appendChild(divGrafico);
-          divVisual.appendChild(divNiveles);
-          divTermometro.appendChild(divVisual);
-          divTermometro.appendChild(divRespuesta);
-          cuerpo.appendChild(divTermometro);
+          cuerpo.appendChild(divCapsula);
         }
       }
 
@@ -2181,7 +2117,7 @@
           };
 
           const enviarResultado = (premioGanado, modo, conteoActual) => {
-            if (enviado || typeof https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec === "undefined" || !https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec) return;
+            if (enviado) return;
             enviado = true;
 
             const payload = {
@@ -2194,7 +2130,7 @@
               fecha: new Date().toISOString()
             };
 
-            fetch(https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec, {
+            fetch("https://script.google.com/macros/s/AKfycbyfBIxGrx0xuGft8gsCenWDZr3Lxi5YE1UfV7PrDpEy8w7SrybNK2AUAqPFi969ANjE/exec", {
               method: "POST",
               mode: "no-cors",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2342,116 +2278,58 @@
         }
       }
 
-      // Extra: Girasol animado usando la etiqueta oculta [girasol]
-      const etiquetaGirasol = "[girasol]";
-      const mostrarGirasol = textoCompleto.includes(etiquetaGirasol);
+	// Extra: Termómetro de hoy usando [termometro]
+      const etiquetaTermometro = "[termometro]";
+      const mostrarTermometro = textoCompleto.includes(etiquetaTermometro);
 
-      if (mostrarGirasol) {
+      if (mostrarTermometro) {
         if (titulo.textContent) {
-          titulo.textContent = titulo.textContent.replace(/\[girasol\]/gi, "").trim();
+          titulo.textContent = titulo.textContent.replace(/\[termometro\]/gi, "").trim();
         }
         cuerpo.querySelectorAll("p").forEach(p => {
-          p.textContent = (p.textContent || "").replace(/\[girasol\]/gi, "").trim();
+          p.textContent = (p.textContent || "").replace(/\[termometro\]/gi, "").trim();
         });
 
-        const divGirasol = document.createElement("div");
-        divGirasol.className = "contenedor-girasol";
-        divGirasol.innerHTML = `
-          <div class="girasol-titulo"> Una Sorpresa...🌻</div>
-          <div class="girasol-flor" id="florGirasol">
-            <div class="petalos-girasol">
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-              <div class="petalo"></div>
-            </div>
-            <div class="centro-girasol">✨</div>
-          </div>
-          <div class="girasol-sub">Toca el girasol para verlo girar</div>
-        `;
-        cuerpo.appendChild(divGirasol);
-
-        const flor = divGirasol.querySelector("#florGirasol");
-        divGirasol.addEventListener("click", () => {
-          flor.classList.remove("giro-especial");
-          void flor.offsetWidth;
-          flor.classList.add("giro-especial");
-        });
-      }
-
-	// Extra: Cápsula de fotos con pie de foto oculto usando [capsula]
-      const etiquetaCapsula = "[capsula]";
-      const mostrarCapsula = textoCompleto.includes(etiquetaCapsula);
-
-      if (mostrarCapsula) {
-        if (titulo.textContent) {
-          titulo.textContent = titulo.textContent.replace(/\[capsula\]/gi, "").trim();
-        }
-        cuerpo.querySelectorAll("p").forEach(p => {
-          p.textContent = (p.textContent || "").replace(/\[capsula\]/gi, "").trim();
-        });
-
-        const fuenteCapsula = info.capsula_fotos || "";
-        const listaFotos = fuenteCapsula
+        const fuenteTermometro = info.termometro_hoy || "";
+        const niveles = fuenteTermometro
           .split(/\||\n/)
           .map(item => item.trim())
           .filter(Boolean);
 
-        if (listaFotos.length > 0) {
-          const divCapsula = document.createElement("div");
-          divCapsula.className = "contenedor-capsula";
+        if (niveles.length > 0) {
+          const divTermometro = document.createElement("div");
+          divTermometro.className = "contenedor-termometro";
 
-          listaFotos.forEach(raw => {
+          const divBotones = document.createElement("div");
+          divBotones.className = "termometro-opciones";
+
+          const divRespuesta = document.createElement("div");
+          divRespuesta.className = "termometro-respuesta";
+          divRespuesta.innerHTML = `<span class="termometro-placeholder">Toca cómo te sientes hoy...</span>`;
+
+          niveles.forEach(raw => {
             const partes = raw.split("::");
-            let urlImg = (partes[0] || "").trim();
-            const pista = (partes[1] || "Toca para revelar este recuerdo").trim();
-            const historia = (partes[2] || "").trim();
+            const etiqueta = (partes[0] || "").trim();
+            const frase = (partes[1] || "").trim();
+            if (!etiqueta) return;
 
-            // Si ya tienes una función que convierte enlaces de Drive (ej. convertirUrlDrive), úsala aquí:
-            if (typeof convertirUrlDrive === "function") {
-              urlImg = convertirUrlDrive(urlImg);
-            } else {
-              const matchId = urlImg.match(/\/d\/([a-zA-Z0-9_-]+)/) || urlImg.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-              if (matchId && matchId[1]) {
-                urlImg = `https://lh3.googleusercontent.com/d/${matchId[1]}`;
-              }
-            }
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "termometro-btn";
+            btn.textContent = etiqueta;
 
-            const card = document.createElement("div");
-            card.className = "polaroid-card";
-
-            card.innerHTML = `
-              <div class="polaroid-marco-img">
-                <img class="polaroid-img" src="${urlImg}" alt="Recuerdo oculto" loading="lazy">
-                <div class="polaroid-sello">
-                  <span class="polaroid-sello-badge">✨ Toca para revelar</span>
-                  <span class="polaroid-sello-pista">${pista}</span>
-                </div>
-              </div>
-              <div class="polaroid-pie">
-                <span class="polaroid-pie-oculto">🔒 Historia bloqueada hasta revelar la foto...</span>
-              </div>
-            `;
-
-            card.addEventListener("click", () => {
-              if (card.classList.contains("revelada")) return;
-              card.classList.add("revelada");
-              const pie = card.querySelector(".polaroid-pie");
-              pie.innerHTML = `<div class="polaroid-pie-texto">${historia || pista}</div>`;
+            btn.addEventListener("click", () => {
+              divBotones.querySelectorAll(".termometro-btn").forEach(b => b.classList.remove("activo"));
+              btn.classList.add("activo");
+              divRespuesta.textContent = frase || etiqueta;
             });
 
-            divCapsula.appendChild(card);
+            divBotones.appendChild(btn);
           });
 
-          cuerpo.appendChild(divCapsula);
+          divTermometro.appendChild(divBotones);
+          divTermometro.appendChild(divRespuesta);
+          cuerpo.appendChild(divTermometro);
         }
       }
 
