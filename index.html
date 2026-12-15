@@ -355,6 +355,78 @@
       color: #3a2016;
     }
 
+	/* Sorpresa: Corazón anatómico con destello de recuerdo */
+.latido-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.corazon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(212, 172, 13, 0.35));
+  animation: pulso-anatomico 1.35s infinite ease-in-out;
+  transition: transform 0.15s ease;
+}
+
+.corazon-btn:active {
+  transform: scale(0.92);
+}
+
+@keyframes pulso-anatomico {
+  0%, 100% { transform: scale(1); }
+  14%      { transform: scale(1.13); }
+  28%      { transform: scale(1.02); }
+  42%      { transform: scale(1.18); }
+  70%      { transform: scale(1); }
+}
+
+.latido-hint {
+  font-size: 0.8rem;
+  color: #e6ccb2;
+  opacity: 0.85;
+  text-align: center;
+}
+
+/* Destello de foto (1 segundo y se desvanece) */
+.destello-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 2, 4, 0.72);
+  pointer-events: none;
+  animation: flash-recuerdo 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.destello-foto img {
+  max-width: 84vw;
+  max-height: 76vh;
+  border-radius: 14px;
+  border: 2px solid #e6ccb2;
+  box-shadow: 0 0 40px rgba(244, 208, 63, 0.45), 0 18px 40px rgba(0, 0, 0, 0.65);
+  object-fit: cover;
+}
+
+@keyframes flash-recuerdo {
+  0%   { opacity: 0; transform: scale(0.94); filter: brightness(1.4); }
+  15%  { opacity: 1; transform: scale(1);    filter: brightness(1); }
+  65%  { opacity: 1; transform: scale(1.01); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+
 /* Sorpresa: Rasca 4x4 (3 iguales, consolación 2/3) */
     .rasca-4x4-wrap {
       width: 100%;
@@ -2119,6 +2191,87 @@
           divTermometro.appendChild(divRespuesta);
           cuerpo.appendChild(divTermometro);
         }
+      }
+
+	// Extra: Corazón anatómico que late y lanza un destello de 1s con foto al azar
+      const etiquetaLatido = "[latido]";
+      const textoLatido = `${titulo?.textContent || ""} ${cuerpo?.textContent || ""} ${info?.mensaje || ""}`;
+      if (textoLatido.includes(etiquetaLatido)) {
+        if (titulo.textContent) {
+          titulo.textContent = titulo.textContent.replace(/\[latido\]/gi, "").trim();
+        }
+        cuerpo.querySelectorAll("p").forEach(p => {
+          p.textContent = (p.textContent || "").replace(/\[latido\]/gi, "").trim();
+        });
+
+        // Toma rutas desde info.fotos_latido (separadas por | o coma) o usa tu carpeta por defecto
+        const rawFotos = info?.fotos_latido || info?.fotos || "";
+        let listaFotos = String(rawFotos)
+          .split(/\||,|\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        // Si en Sheets no pones rutas, usa automáticamente img/latidos/1.jpg ... 10.jpg
+        if (listaFotos.length === 0) {
+          listaFotos = Array.from({ length: 10 }, (_, i) => `img/latidos/${i + 1}.jpg`);
+        }
+
+        // Precarga silenciosa para que el destello de 1s no parpadee cargando
+        listaFotos.forEach(src => {
+          const pre = new Image();
+          pre.src = src;
+        });
+
+        const wrap = document.createElement("div");
+        wrap.className = "latido-wrap";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "corazon-btn";
+        btn.setAttribute("aria-label", "Tocar corazón");
+
+        // SVG estilo corazón anatómico en línea fina dorada/crema
+        btn.innerHTML = `
+          <svg width="132" height="148" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M58 46C55 31 61 16 74 14C85 12 91 21 89 33L86 48" stroke="#f4d03f" stroke-width="3" stroke-linecap="round"/>
+            <path d="M70 15V7M79 16V9" stroke="#f4d03f" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M46 53C41 43 32 39 26 43C21 47 23 57 31 64" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M92 50C102 44 113 46 116 54C118 60 112 67 104 70" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M44 55C29 66 25 89 36 111C46 130 66 144 79 146C92 148 106 134 111 114C116 93 108 66 89 53C74 43 56 46 44 55Z"
+                  fill="rgba(139, 12, 24, 0.55)" stroke="#f4d03f" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M64 56C66 74 63 92 54 110M65 78C76 84 85 95 90 109M59 95C49 101 44 110 42 119"
+                  stroke="#e6ccb2" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        `;
+
+        const hint = document.createElement("div");
+        hint.className = "latido-hint";
+        hint.textContent = "Tócalo cada vez que quieras un destello...";
+
+        let ultimoIndice = -1;
+
+        btn.addEventListener("click", () => {
+          if (!listaFotos.length) return;
+          let idx = Math.floor(Math.random() * listaFotos.length);
+          if (listaFotos.length > 1 && idx === ultimoIndice) {
+            idx = (idx + 1) % listaFotos.length;
+          }
+          ultimoIndice = idx;
+
+          const overlay = document.createElement("div");
+          overlay.className = "destello-foto";
+          const img = document.createElement("img");
+          img.src = listaFotos[idx];
+          img.alt = "Recuerdo";
+          overlay.appendChild(img);
+          document.body.appendChild(overlay);
+
+          setTimeout(() => overlay.remove(), 1100);
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(hint);
+        cuerpo.appendChild(wrap);
       }
 
 // Extra: Rasca 4x4 (máx. 3 caras, reintentar si no gana, confeti + envío a hoja)
