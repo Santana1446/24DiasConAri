@@ -2278,7 +2278,7 @@
 
         const hint = document.createElement("div");
         hint.className = "latido-hint";
-        hint.textContent = "Tócalo cada vez que quieras un destello...";
+        hint.textContent = info?.hint_latido || "Tócalo cada vez que quieras un destello...";
 
         let ultimoSrc = "";
         let bloqueado = false;
