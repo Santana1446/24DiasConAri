@@ -2193,7 +2193,7 @@
         }
       }
 
-	// Extra: Corazón anatómico que late y lanza un destello de 1s con foto al azar
+	// Extra: Corazón anatómico simple que late y lanza un destello de 1s con foto al azar
       const etiquetaLatido = "[latido]";
       const textoLatido = `${titulo?.textContent || ""} ${cuerpo?.textContent || ""} ${info?.mensaje || ""}`;
       if (textoLatido.includes(etiquetaLatido)) {
@@ -2257,66 +2257,22 @@
         btn.className = "corazon-btn";
         btn.setAttribute("aria-label", "Tocar corazón");
 
+        // Corazón anatómico simple (vinotinto, crema y dorado)
         btn.innerHTML = `
-          <svg width="156" height="176" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="miocardioGrad" cx="42%" cy="38%" r="65%">
-                <stop offset="0%" stop-color="#a81424" stop-opacity="0.92"/>
-                <stop offset="58%" stop-color="#6e0712" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#360208" stop-opacity="0.98"/>
-              </radialGradient>
-              <linearGradient id="vasosGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#8b0c18"/>
-                <stop offset="100%" stop-color="#4a0404"/>
-              </linearGradient>
-            </defs>
+          <svg width="144" height="162" viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Vasos principales -->
+            <path d="M58 46V74M72 36C72 22 86 16 98 22C108 27 110 42 106 64"
+                  stroke="#f4d03f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84 74C86 54 102 48 124 52"
+                  stroke="#e6ccb2" stroke-width="4" stroke-linecap="round"/>
 
-            <!-- Vena cava superior e inferior -->
-            <path d="M56 34V66M68 38V68" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M56 35C56 32 68 32 68 35" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M62 154V174M72 158V174" stroke="#e6ccb2" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+            <!-- Cuerpo del corazón -->
+            <path d="M54 68C38 76 34 102 46 128C56 149 74 162 88 168C104 162 122 147 130 124C139 98 131 74 114 68C99 63 87 72 80 78C72 71 64 64 54 68Z"
+                  fill="rgba(110, 7, 18, 0.92)" stroke="#f4d03f" stroke-width="3.5" stroke-linejoin="round"/>
 
-            <!-- Arco aórtico y sus 3 ramas -->
-            <path d="M74 68C71 42 78 24 96 22C113 20 121 34 117 56L113 72"
-                  fill="url(#vasosGrad)" stroke="#f4d03f" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M84 25V11M95 22V8M106 24V11" stroke="#f4d03f" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M82 11H87M92 8H98M103 11H109" stroke="#f4d03f" stroke-width="2" stroke-linecap="round"/>
-
-            <!-- Arteria pulmonar y bifurcación -->
-            <path d="M86 78C86 63 97 54 116 53L136 50M118 53L133 63"
-                  stroke="#e6ccb2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M85 77C77 65 64 60 47 61"
-                  stroke="#e6ccb2" stroke-width="2.8" stroke-linecap="round"/>
-
-            <!-- Venas pulmonares -->
-            <path d="M46 76L33 73M45 87L32 88" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
-            <path d="M132 76L146 73M134 88L147 89" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
-
-            <!-- Cuerpo principal del corazón -->
-            <path d="M58 68C43 74 37 94 43 116C49 138 71 158 92 166C106 171 121 163 130 146C141 125 142 96 127 77C116 64 98 63 85 70C75 65 65 65 58 68Z"
-                  fill="url(#miocardioGrad)" stroke="#f4d03f" stroke-width="3.2" stroke-linejoin="round"/>
-
-            <!-- Orejuela izquierda y aurícula derecha -->
-            <path d="M111 72C122 69 133 75 131 86C129 94 119 95 112 90"
-                  fill="rgba(74, 4, 4, 0.75)" stroke="#f4d03f" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M55 74C45 82 44 98 52 108C58 114 67 112 71 105"
-                  stroke="#e6ccb2" stroke-width="1.9" stroke-linecap="round" opacity="0.8"/>
-
-            <!-- Surco coronario y arterias -->
-            <path d="M62 96C80 101 102 100 124 92"
-                  stroke="#f4d03f" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
-            <path d="M91 84C93 105 91 131 87 161"
-                  stroke="#f4d03f" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M92 104C103 111 112 121 118 134" stroke="#e6ccb2" stroke-width="1.7" stroke-linecap="round"/>
-            <path d="M91 121C101 128 108 137 112 148" stroke="#e6ccb2" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
-            <path d="M90 112C79 118 70 126 64 136" stroke="#e6ccb2" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M89 132C80 137 74 143 70 151" stroke="#e6ccb2" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
-
-            <!-- Brillos -->
-            <path d="M121 106C124 120 121 135 114 147"
-                  stroke="#fffdf9" stroke-width="1.6" stroke-linecap="round" opacity="0.32"/>
-            <path d="M52 116C55 129 63 141 74 150"
-                  stroke="#fffdf9" stroke-width="1.4" stroke-linecap="round" opacity="0.25"/>
+            <!-- Arteria central limpia -->
+            <path d="M84 82C86 106 86 130 85 156"
+                  stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
           </svg>
         `;
 
