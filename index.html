@@ -2197,28 +2197,55 @@
       const etiquetaLatido = "[latido]";
       const textoLatido = `${titulo?.textContent || ""} ${cuerpo?.textContent || ""} ${info?.mensaje || ""}`;
       if (textoLatido.includes(etiquetaLatido)) {
-        if (titulo.textContent) {
+        if (titulo?.textContent) {
           titulo.textContent = titulo.textContent.replace(/\[latido\]/gi, "").trim();
         }
         cuerpo.querySelectorAll("p").forEach(p => {
           p.textContent = (p.textContent || "").replace(/\[latido\]/gi, "").trim();
         });
 
-        // Toma rutas desde info.fotos_latido (separadas por | o coma) o usa tu carpeta por defecto
-        const rawFotos = info?.fotos_latido || info?.fotos || "";
+        // Evita duplicar el widget si se reabre el mismo modal
+        if (cuerpo.querySelector(".latido-wrap")) return;
+
+        function normalizarUrlImagen(url) {
+          const limpia = String(url || "").trim();
+          if (!limpia) return "";
+
+          const matchFile = limpia.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+          const matchId = limpia.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+          const fileId = matchFile?.[1] || matchId?.[1];
+
+          if (fileId) {
+            return `https://lh3.googleusercontent.com/d/${fileId}`;
+          }
+          return limpia;
+        }
+
+        // Toma rutas desde Google Sheets (separadas por |, coma o salto de línea)
+        const rawFotos = info?.fotos_latido || info?.fotos || info?.FOTOS_LATIDO || "";
         let listaFotos = String(rawFotos)
           .split(/\||,|\n/)
           .map(s => s.trim())
+          .map(normalizarUrlImagen)
           .filter(Boolean);
 
-        // Si en Sheets no pones rutas, usa automáticamente img/latidos/1.jpg ... 10.jpg
+        // Fallback por carpeta si la celda está vacía
+        const TOTAL_FOTOS_DEFAULT = 10;
         if (listaFotos.length === 0) {
-          listaFotos = Array.from({ length: 10 }, (_, i) => `img/latidos/${i + 1}.jpg`);
+          listaFotos = Array.from(
+            { length: TOTAL_FOTOS_DEFAULT },
+            (_, i) => `img/latidos/${i + 1}.jpg`
+          );
         }
 
         // Precarga silenciosa para que el destello de 1s no parpadee cargando
+        const fotosValidadas = [];
         listaFotos.forEach(src => {
           const pre = new Image();
+          pre.referrerPolicy = "no-referrer";
+          pre.onload = () => {
+            if (!fotosValidadas.includes(src)) fotosValidadas.push(src);
+          };
           pre.src = src;
         });
 
@@ -2230,17 +2257,66 @@
         btn.className = "corazon-btn";
         btn.setAttribute("aria-label", "Tocar corazón");
 
-        // SVG estilo corazón anatómico en línea fina dorada/crema
         btn.innerHTML = `
-          <svg width="132" height="148" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M58 46C55 31 61 16 74 14C85 12 91 21 89 33L86 48" stroke="#f4d03f" stroke-width="3" stroke-linecap="round"/>
-            <path d="M70 15V7M79 16V9" stroke="#f4d03f" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M46 53C41 43 32 39 26 43C21 47 23 57 31 64" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M92 50C102 44 113 46 116 54C118 60 112 67 104 70" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M44 55C29 66 25 89 36 111C46 130 66 144 79 146C92 148 106 134 111 114C116 93 108 66 89 53C74 43 56 46 44 55Z"
-                  fill="rgba(139, 12, 24, 0.55)" stroke="#f4d03f" stroke-width="3.2" stroke-linejoin="round"/>
-            <path d="M64 56C66 74 63 92 54 110M65 78C76 84 85 95 90 109M59 95C49 101 44 110 42 119"
-                  stroke="#e6ccb2" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+          <svg width="156" height="176" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="miocardioGrad" cx="42%" cy="38%" r="65%">
+                <stop offset="0%" stop-color="#a81424" stop-opacity="0.92"/>
+                <stop offset="58%" stop-color="#6e0712" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#360208" stop-opacity="0.98"/>
+              </radialGradient>
+              <linearGradient id="vasosGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8b0c18"/>
+                <stop offset="100%" stop-color="#4a0404"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Vena cava superior e inferior -->
+            <path d="M56 34V66M68 38V68" stroke="#e6ccb2" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M56 35C56 32 68 32 68 35" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 154V174M72 158V174" stroke="#e6ccb2" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Arco aórtico y sus 3 ramas -->
+            <path d="M74 68C71 42 78 24 96 22C113 20 121 34 117 56L113 72"
+                  fill="url(#vasosGrad)" stroke="#f4d03f" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M84 25V11M95 22V8M106 24V11" stroke="#f4d03f" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M82 11H87M92 8H98M103 11H109" stroke="#f4d03f" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Arteria pulmonar y bifurcación -->
+            <path d="M86 78C86 63 97 54 116 53L136 50M118 53L133 63"
+                  stroke="#e6ccb2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M85 77C77 65 64 60 47 61"
+                  stroke="#e6ccb2" stroke-width="2.8" stroke-linecap="round"/>
+
+            <!-- Venas pulmonares -->
+            <path d="M46 76L33 73M45 87L32 88" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+            <path d="M132 76L146 73M134 88L147 89" stroke="#e6ccb2" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Cuerpo principal del corazón -->
+            <path d="M58 68C43 74 37 94 43 116C49 138 71 158 92 166C106 171 121 163 130 146C141 125 142 96 127 77C116 64 98 63 85 70C75 65 65 65 58 68Z"
+                  fill="url(#miocardioGrad)" stroke="#f4d03f" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- Orejuela izquierda y aurícula derecha -->
+            <path d="M111 72C122 69 133 75 131 86C129 94 119 95 112 90"
+                  fill="rgba(74, 4, 4, 0.75)" stroke="#f4d03f" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M55 74C45 82 44 98 52 108C58 114 67 112 71 105"
+                  stroke="#e6ccb2" stroke-width="1.9" stroke-linecap="round" opacity="0.8"/>
+
+            <!-- Surco coronario y arterias -->
+            <path d="M62 96C80 101 102 100 124 92"
+                  stroke="#f4d03f" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+            <path d="M91 84C93 105 91 131 87 161"
+                  stroke="#f4d03f" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M92 104C103 111 112 121 118 134" stroke="#e6ccb2" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M91 121C101 128 108 137 112 148" stroke="#e6ccb2" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+            <path d="M90 112C79 118 70 126 64 136" stroke="#e6ccb2" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M89 132C80 137 74 143 70 151" stroke="#e6ccb2" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Brillos -->
+            <path d="M121 106C124 120 121 135 114 147"
+                  stroke="#fffdf9" stroke-width="1.6" stroke-linecap="round" opacity="0.32"/>
+            <path d="M52 116C55 129 63 141 74 150"
+                  stroke="#fffdf9" stroke-width="1.4" stroke-linecap="round" opacity="0.25"/>
           </svg>
         `;
 
@@ -2248,25 +2324,53 @@
         hint.className = "latido-hint";
         hint.textContent = "Tócalo cada vez que quieras un destello...";
 
-        let ultimoIndice = -1;
+        let ultimoSrc = "";
+        let bloqueado = false;
 
         btn.addEventListener("click", () => {
-          if (!listaFotos.length) return;
-          let idx = Math.floor(Math.random() * listaFotos.length);
-          if (listaFotos.length > 1 && idx === ultimoIndice) {
-            idx = (idx + 1) % listaFotos.length;
+          if (bloqueado) return;
+          const pool = fotosValidadas.length > 0 ? fotosValidadas : listaFotos;
+          if (!pool.length) return;
+
+          let elegida = pool[Math.floor(Math.random() * pool.length)];
+          if (pool.length > 1 && elegida === ultimoSrc) {
+            const idx = pool.indexOf(elegida);
+            elegida = pool[(idx + 1) % pool.length];
           }
-          ultimoIndice = idx;
+          ultimoSrc = elegida;
+          bloqueado = true;
+
+          document.querySelectorAll(".destello-foto").forEach(el => el.remove());
 
           const overlay = document.createElement("div");
           overlay.className = "destello-foto";
+
           const img = document.createElement("img");
-          img.src = listaFotos[idx];
-          img.alt = "Recuerdo";
+          img.referrerPolicy = "no-referrer";
+          img.alt = "";
+          img.loading = "eager";
+          img.onerror = () => {
+            const idxRoto = fotosValidadas.indexOf(elegida);
+            if (idxRoto !== -1) fotosValidadas.splice(idxRoto, 1);
+            const fallback = fotosValidadas[0] || listaFotos.find(u => u !== elegida);
+            if (fallback && img.dataset.reintento !== "1") {
+              img.dataset.reintento = "1";
+              img.src = fallback;
+            } else {
+              overlay.remove();
+              bloqueado = false;
+              hint.textContent = "Revisa permisos o enlaces en Google Drive.";
+            }
+          };
+          img.src = elegida;
+
           overlay.appendChild(img);
           document.body.appendChild(overlay);
 
-          setTimeout(() => overlay.remove(), 1100);
+          setTimeout(() => {
+            overlay.remove();
+            bloqueado = false;
+          }, 1100);
         });
 
         wrap.appendChild(btn);
