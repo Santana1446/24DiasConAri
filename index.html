@@ -2679,21 +2679,8 @@
         }
       }
 
-   // Extra: Gorro rosado de Chopper animado con audio si el título o mensaje menciona "gorro de chopper"
-      const textoCompleto = `${info.titulo || ""} ${info.mensaje || ""}`.toLowerCase();
+  // Extra: Gorro rosado de Chopper animado con audio si el título o mensaje menciona "gorro de chopper"
       if (textoCompleto.includes("gorro de chopper")) {
-        // Oculta/borra la frase "gorro de chopper" del texto visible dentro de cuerpo
-        const limpiador = document.createTreeWalker(cuerpo, NodeFilter.SHOW_TEXT);
-        let nodoTexto;
-        while ((nodoTexto = limpiador.nextNode())) {
-          if (/gorro de chopper/i.test(nodoTexto.nodeValue)) {
-            nodoTexto.nodeValue = nodoTexto.nodeValue
-              .replace(/gorro de chopper/gi, "")
-              .replace(/\s{2,}/g, " ")
-              .trim();
-          }
-        }
-
         const divChopper = document.createElement("div");
         divChopper.className = "contenedor-chopper";
         divChopper.innerHTML = `
