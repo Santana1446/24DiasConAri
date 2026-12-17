@@ -2679,8 +2679,26 @@
         }
       }
 
-  // Extra: Gorro rosado de Chopper animado con audio si el título o mensaje menciona "gorro de chopper"
+ // Extra: Gorro rosado de Chopper animado con audio si el título o mensaje menciona "gorro de chopper"
       if (textoCompleto.includes("gorro de chopper")) {
+        const limpiarDisparador = (nodoRaiz) => {
+          if (!nodoRaiz) return;
+          const walker = document.createTreeWalker(nodoRaiz, NodeFilter.SHOW_TEXT);
+          let nodo;
+          while ((nodo = walker.nextNode())) {
+            if (/gorro\s+de\s+ch(o|ó)pper/i.test(nodo.nodeValue)) {
+              nodo.nodeValue = nodo.nodeValue
+                .replace(/gorro\s+de\s+ch(o|ó)pper/gi, "")
+                .replace(/\s{2,}/g, " ");
+            }
+          }
+        };
+
+        limpiarDisparador(cuerpo);
+        if (cuerpo.parentElement) {
+          limpiarDisparador(cuerpo.parentElement);
+        }
+
         const divChopper = document.createElement("div");
         divChopper.className = "contenedor-chopper";
         divChopper.innerHTML = `
@@ -2705,7 +2723,7 @@
         const gorro = divChopper.querySelector("#gorroChopper");
         const estadoTexto = divChopper.querySelector("#estadoChopper");
 
-        // 👇 Cambia esto por la ruta o enlace de tu archivo de audio
+        // Cambia esto por la ruta o enlace de tu archivo de audio
         const audioChopper = new Audio("https://files.catbox.moe/gdopai.mp3");
 
         audioChopper.addEventListener("ended", () => {
