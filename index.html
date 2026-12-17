@@ -427,6 +427,39 @@
   100% { opacity: 0; transform: scale(1.03); }
 }
 
+/* Contenedor y botón del gorro de Chopper */
+.chopper-icono {
+  width: 96px;
+  height: 96px;
+  border: none;
+  border-radius: 24px;
+  background: radial-gradient(circle at 35% 25%, #fff0f5, #ffd6e5);
+  box-shadow: 0 8px 20px rgba(255, 117, 160, 0.28);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  animation: chopper-flotar 2.5s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.chopper-icono:hover {
+  transform: scale(1.06);
+}
+
+.chopper-icono.activo {
+  animation: chopper-saltar 0.6s ease-in-out infinite;
+}
+
+@keyframes chopper-flotar {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes chopper-saltar {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.08); }
+}
+
 /* Sorpresa: Rasca 4x4 (3 iguales, consolación 2/3) */
     .rasca-4x4-wrap {
       width: 100%;
@@ -2623,6 +2656,67 @@
           construirTablero();
         }
       }
+
+    //Chopper
+	(() => {
+  const botonGorroChopper = document.getElementById("botonGorroChopper");
+  if (!botonGorroChopper) return;
+
+ (() => {
+  const URL_AUDIO_CHOPPER = "https://files.catbox.moe/5kl99q.mp3";
+  const audioChopper = new Audio(https://files.catbox.moe/5kl99q.mp3);
+
+  const svgChopper = `
+    <svg viewBox="0 0 140 120" width="76" height="66" aria-hidden="true">
+      <path d="M34 66 C22 64, 15 54, 17 42 C18 36, 22 34, 24 38 C25 41, 22 45, 24 50 C26 54, 31 55, 34 55 Z" fill="#8d5524" stroke="#4a2810" stroke-width="3" stroke-linejoin="round" />
+      <path d="M20 47 C13 46, 10 40, 12 34 C14 30, 18 32, 17 36 C16 39, 18 41, 21 42" fill="none" stroke="#4a2810" stroke-width="3" stroke-linecap="round" />
+      <path d="M106 66 C118 64, 125 54, 123 42 C122 36, 118 34, 116 38 C115 41, 118 45, 116 50 C114 54, 109 55, 106 55 Z" fill="#8d5524" stroke="#4a2810" stroke-width="3" stroke-linejoin="round" />
+      <path d="M120 47 C127 46, 130 40, 128 34 C126 30, 122 32, 123 36 C124 39, 122 41, 119 42" fill="none" stroke="#4a2810" stroke-width="3" stroke-linecap="round" />
+      <path d="M35 76 L39 28 C40 21, 100 21, 101 28 L105 76 Z" fill="#ff8fb1" stroke="#5c2438" stroke-width="3.2" stroke-linejoin="round" />
+      <path d="M48 31 L46 66" stroke="#ffc2d4" stroke-width="4.5" stroke-linecap="round" opacity="0.75" />
+      <ellipse cx="70" cy="79" rx="48" ry="12" fill="#ff75a0" stroke="#5c2438" stroke-width="3.2" />
+      <ellipse cx="70" cy="76" rx="41" ry="7" fill="#ffa6c1" opacity="0.65" />
+      <path d="M64 44 L70 50 L76 44 L81 49 L75 55 L81 61 L76 66 L70 60 L64 66 L59 61 L65 55 L59 49 Z" fill="#fff5f8" stroke="#5c2438" stroke-width="2.5" stroke-linejoin="round" />
+    </svg>
+  `;
+
+  function prepararBotonChopper() {
+    const boton =
+      document.getElementById("botonGorroChopper") ||
+      document.querySelector("[data-chopper-btn]") ||
+      document.querySelector(".chopper-icono");
+
+    if (!boton || boton.dataset.listo) return;
+    boton.dataset.listo = "1";
+    boton.classList.add("chopper-icono");
+    boton.innerHTML = svgChopper;
+
+    boton.addEventListener("click", async () => {
+      if (!audioChopper.paused) {
+        audioChopper.pause();
+        audioChopper.currentTime = 0;
+        boton.classList.remove("activo");
+        return;
+      }
+
+      boton.classList.add("activo");
+      try {
+        audioChopper.currentTime = 0;
+        await audioChopper.play();
+      } catch {
+        boton.classList.remove("activo");
+      }
+    });
+
+    audioChopper.addEventListener("ended", () => {
+      boton.classList.remove("activo");
+    });
+  }
+
+  prepararBotonChopper();
+  const observador = new MutationObserver(prepararBotonChopper);
+  observador.observe(document.body, { childList: true, subtree: true });
+})();
 
       // 4. Encuesta (opciones + respuesta libre)
       if (info.encuesta_pregunta) {
