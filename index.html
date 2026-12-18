@@ -355,6 +355,80 @@
       color: #3a2016;
     }
 
+	/* Contenedor del Titanic */
+.contenedor-titanic {
+  margin: 18px auto;
+  padding: 18px 16px;
+  max-width: 290px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  color: #f8fafc;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.titanic-titulo {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fde68a;
+  margin-bottom: 6px;
+}
+
+.escena-titanic {
+  display: inline-block;
+  animation: titanicMecer 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.escena-titanic.navegando {
+  animation: titanicNavegar 1.8s ease-in-out infinite;
+}
+
+.humo-t {
+  animation: humoSubir 2.6s ease-in-out infinite;
+}
+.humo-t.h2 { animation-delay: 0.6s; }
+.humo-t.h3 { animation-delay: 1.2s; }
+
+.titanic-sub {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: #e0f2fe;
+}
+
+.titanic-badge {
+  display: none;
+  margin-top: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.contenedor-titanic.activo .titanic-badge {
+  display: inline-block;
+}
+
+@keyframes titanicMecer {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+@keyframes titanicNavegar {
+  0%, 100% { transform: translateX(-4px) translateY(0) rotate(-2deg); }
+  50% { transform: translateX(4px) translateY(-6px) rotate(2deg); }
+}
+
+@keyframes humoSubir {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+  100% { transform: translateY(-14px) translateX(-10px) scale(1.3); opacity: 0; }
+}
+
 	/* Sorpresa: Corazón anatómico con destello de recuerdo */
 .latido-wrap {
   position: relative;
