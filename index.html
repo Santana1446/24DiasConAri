@@ -2167,7 +2167,7 @@
         cuerpo.appendChild(contenedorLista);
       }
 
-	// Extra: Collage dinámico (4 o más fotos) desde columna de Google Sheets ("," o "|")
+	// Extra: Collage dinámico desde columna de Google Sheets ("," o "|")
       if (textoCompleto.includes("collage")) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
@@ -2177,11 +2177,26 @@
             if (/collage(?:\s*\d+)?/i.test(nodo.nodeValue)) {
               nodo.nodeValue = nodo.nodeValue
                 .replace(/collage(?:\s*\d+)?/gi, "")
-                .replace(/\s{2,}/g, " ");
+                .replace(/\s{2,}/g, " ")
+                .trim();
             }
           }
         };
-        limpiarDisparador(cuerpo);
+
+        // Busca el contenedor del modal/tarjeta donde vive tanto el título como "cuerpo"
+        const contenedorModal =
+          cuerpo.closest(".modal, .modal-contenido, .tarjeta, .card, .dia-modal, [data-modal]") ||
+          cuerpo.parentElement;
+
+        limpiarDisparador(contenedorModal || cuerpo);
+
+        // Si tienes un elemento de título separado (ajusta el selector si el tuyo se llama distinto)
+        const tituloModal = contenedorModal?.querySelector(
+          ".modal-titulo, .titulo-dia, .card-title, h1, h2, h3"
+        );
+        if (tituloModal) {
+          limpiarDisparador(tituloModal);
+        }
 
         const aEnlaceDirectoDrive = (url) => {
           const limpia = String(url || "").trim();
@@ -2198,7 +2213,6 @@
           .map((u) => u.trim())
           .filter(Boolean);
 
-        // Calcula altura según pares de fotos (2 por fila, con solapamiento)
         const filas = Math.max(1, Math.ceil(urlsCollage.length / 2));
         const altoMesa = filas === 1 ? 185 : filas * 125 + 45;
 
