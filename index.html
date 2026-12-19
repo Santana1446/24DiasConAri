@@ -677,8 +677,8 @@
     .collage-mesa {
       position: relative;
       width: 100%;
-      max-width: 310px;
-      height: 245px;
+      max-width: 320px;
+      min-height: 250px;
     }
 
     .collage-foto {
@@ -700,36 +700,14 @@
       display: block;
     }
 
-    .collage-foto.pos-0 { top: 8px; left: 8px; transform: rotate(-7deg); z-index: 1; }
-    .collage-foto.pos-1 { top: 14px; right: 8px; transform: rotate(6deg); z-index: 2; }
-    .collage-foto.pos-2 { bottom: 8px; left: 18px; transform: rotate(4deg); z-index: 3; }
-    .collage-foto.pos-3 { bottom: 4px; right: 16px; transform: rotate(-5deg); z-index: 4; }
-
     .collage-foto.activa {
-      transform: scale(1.12) rotate(0deg);
+      transform: scale(1.12) rotate(0deg) !important;
       box-shadow: 0 16px 28px rgba(92, 44, 22, 0.35);
     }
 
     .collage-sub {
       font-size: 0.9rem;
       color: #5c2c16;
-    }
-
-	/* Sorpresa: Termómetro de hoy (con tubo y bulbo) */
-    .contenedor-termometro {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 8px;
-    }
-
-    .termometro-visual {
-      display: flex;
-      align-items: stretch;
-      justify-content: center;
-      gap: 18px;
-      padding: 8px 4px;
     }
 
     /* Estructura del termómetro */
@@ -2189,16 +2167,16 @@
         cuerpo.appendChild(contenedorLista);
       }
 
-	// Extra: Collage 4 desde columna nueva de Google Sheets (separado por "," o "|")
-      if (textoCompleto.includes("collage 4")) {
+	// Extra: Collage dinámico (4 o más fotos) desde columna de Google Sheets ("," o "|")
+      if (textoCompleto.includes("collage")) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
           const walker = document.createTreeWalker(nodoRaiz, NodeFilter.SHOW_TEXT);
           let nodo;
           while ((nodo = walker.nextNode())) {
-            if (/collage\s*4/i.test(nodo.nodeValue)) {
+            if (/collage(?:\s*\d+)?/i.test(nodo.nodeValue)) {
               nodo.nodeValue = nodo.nodeValue
-                .replace(/collage\s*4/gi, "")
+                .replace(/collage(?:\s*\d+)?/gi, "")
                 .replace(/\s{2,}/g, " ");
             }
           }
@@ -2218,31 +2196,49 @@
         const urlsCollage = rawColumna
           .split(/[,|]/)
           .map((u) => u.trim())
-          .filter(Boolean)
-          .slice(0, 4);
+          .filter(Boolean);
+
+        // Calcula altura según pares de fotos (2 por fila, con solapamiento)
+        const filas = Math.max(1, Math.ceil(urlsCollage.length / 2));
+        const altoMesa = filas === 1 ? 185 : filas * 125 + 45;
+
+        const presets = [
+          { top: 8, left: "4%", rot: -7 },
+          { top: 16, left: "48%", rot: 6 },
+          { top: 112, left: "10%", rot: 4 },
+          { top: 108, left: "46%", rot: -5 }
+        ];
 
         const divCollage = document.createElement("div");
         divCollage.className = "contenedor-collage";
         divCollage.innerHTML = `
-          <div class="collage-titulo">♥ 4 meses juntos</div>
-          <div class="collage-mesa" id="mesaCollage4">
+          <div class="collage-titulo">♥ Nuestros recuerdos (${urlsCollage.length})</div>
+          <div class="collage-mesa" id="mesaCollage" style="height: ${altoMesa}px;">
             ${urlsCollage
-              .map(
-                (url, i) => `
-              <div class="collage-foto pos-${i}" data-indice="${i + 1}">
-                <img src="${aEnlaceDirectoDrive(url)}" alt="Recuerdo ${i + 1}" loading="lazy" referrerpolicy="no-referrer" />
-              </div>
-            `
-              )
+              .map((url, i) => {
+                const base = presets[i % 4];
+                const bloqueExtra = Math.floor(i / 4) * 230;
+                const topPx = base.top + bloqueExtra;
+                const rotDeg = base.rot + ((i % 2 === 0 ? -1 : 1) * (Math.floor(i / 4) % 3));
+                return `
+                  <div
+                    class="collage-foto"
+                    data-indice="${i + 1}"
+                    style="top: ${topPx}px; left: ${base.left}; transform: rotate(${rotDeg}deg); z-index: ${i + 1};"
+                  >
+                    <img src="${aEnlaceDirectoDrive(url)}" alt="Recuerdo ${i + 1}" loading="lazy" referrerpolicy="no-referrer" />
+                  </div>
+                `;
+              })
               .join("")}
           </div>
-          <div class="collage-sub" id="estadoCollage4">Toca una foto para traerla al frente</div>
+          <div class="collage-sub" id="estadoCollage">Toca una foto para traerla al frente</div>
         `;
         cuerpo.appendChild(divCollage);
 
-        const mesa = divCollage.querySelector("#mesaCollage4");
-        const estado = divCollage.querySelector("#estadoCollage4");
-        let zActual = 10;
+        const mesa = divCollage.querySelector("#mesaCollage");
+        const estado = divCollage.querySelector("#estadoCollage");
+        let zActual = 20;
 
         mesa.querySelectorAll(".collage-foto").forEach((foto) => {
           foto.addEventListener("click", () => {
