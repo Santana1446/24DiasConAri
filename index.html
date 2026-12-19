@@ -355,6 +355,95 @@
       color: #3a2016;
     }
 
+	.contenedor-collage-4 {
+  margin: 18px auto;
+  padding: 16px;
+  max-width: 330px;
+  border-radius: 22px;
+  background: radial-gradient(circle at top, #fff1f5 0%, #ffe4e6 55%, #fecdd3 100%);
+  box-shadow: 0 12px 28px rgba(136, 19, 55, 0.18);
+  position: relative;
+}
+
+.collage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.collage-sello {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #451a03;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+}
+
+.collage-titulo {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #881337;
+}
+
+.mesa-fotos {
+  position: relative;
+  height: 250px;
+}
+
+.foto-polaroid {
+  position: absolute;
+  width: 148px;
+  margin: 0;
+  padding: 7px 7px 22px;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.foto-polaroid img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 3px;
+  display: block;
+}
+
+.foto-polaroid figcaption {
+  margin-top: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+}
+
+/* Posiciones superpuestas (no en cuadrícula plana) */
+.foto-polaroid.p1 { top: 6px;  left: 8px;   transform: rotate(-7deg); z-index: 2; }
+.foto-polaroid.p2 { top: 14px; right: 8px;  transform: rotate(6deg);  z-index: 3; }
+.foto-polaroid.p3 { bottom: 6px; left: 18px; transform: rotate(4deg);  z-index: 4; }
+.foto-polaroid.p4 { bottom: 2px; right: 14px; transform: rotate(-5deg); z-index: 5; }
+
+.foto-polaroid.enfocada {
+  transform: scale(1.12) rotate(0deg) translateY(-6px);
+  box-shadow: 0 18px 32px rgba(136, 19, 55, 0.32);
+}
+
+.collage-nota {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #4c0519;
+  min-height: 1.2em;
+}
+
 	/* Contenedor del Titanic */
 .contenedor-titanic {
   margin: 18px auto;
@@ -2461,6 +2550,76 @@
         wrap.appendChild(btn);
         wrap.appendChild(hint);
         cuerpo.appendChild(wrap);
+      }
+
+// Extra: Collage interactivo de 4 meses si el título o mensaje menciona "collage 4"
+      if (textoCompleto.includes("collage 4")) {
+        const limpiarCollage = (nodoRaiz) => {
+          if (!nodoRaiz) return;
+          const walker = document.createTreeWalker(nodoRaiz, NodeFilter.SHOW_TEXT);
+          let nodo;
+          while ((nodo = walker.nextNode())) {
+            if (/collage\s*4/i.test(nodo.nodeValue)) {
+              nodo.nodeValue = nodo.nodeValue
+                .replace(/collage\s*4/gi, "")
+                .replace(/\s{2,}/g, " ");
+            }
+          }
+        };
+
+        limpiarCollage(cuerpo);
+        if (cuerpo.parentElement) {
+          limpiarCollage(cuerpo.parentElement);
+        }
+
+        // Cambia estas rutas por las imágenes que sí tengas (fotos, bocetos, capturas, etc.)
+        const recuerdos = [
+          { src: "recuerdo-1.jpg", etiqueta: "Recuerdo", nota: "Un momento que me encanta" },
+          { src: "recuerdo-2.jpg", etiqueta: "Detalle", nota: "De esas cosas que guardo" },
+          { src: "recuerdo-3.jpg", etiqueta: "Risas", nota: "Siempre me mejoras el día" },
+          { src: "recuerdo-4.jpg", etiqueta: "4 meses", nota: "Contigo todo vale la pena ♥" }
+        ];
+
+        const divCollage = document.createElement("div");
+        divCollage.className = "contenedor-collage-4";
+        divCollage.innerHTML = `
+          <div class="collage-header">
+            <span class="collage-sello">4 MESES</span>
+            <span class="collage-titulo">Pedacitos de nosotros</span>
+          </div>
+          <div class="mesa-fotos" id="mesaFotos4">
+            ${recuerdos
+              .map(
+                (r, i) => `
+              <figure class="foto-polaroid p${i + 1}" data-nota="${r.nota}" data-etiqueta="${r.etiqueta}">
+                <img src="${r.src}" alt="${r.etiqueta}" loading="lazy" />
+                <figcaption>${r.etiqueta}</figcaption>
+              </figure>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="collage-nota" id="notaCollage4">Toca cualquiera para traerla al frente</div>
+        `;
+        cuerpo.appendChild(divCollage);
+
+        const mesa = divCollage.querySelector("#mesaFotos4");
+        const notaEl = divCollage.querySelector("#notaCollage4");
+        let topZ = 10;
+
+        mesa.querySelectorAll(".foto-polaroid").forEach((fig) => {
+          fig.addEventListener("click", () => {
+            mesa.querySelectorAll(".foto-polaroid").forEach((el) => el.classList.remove("enfocada"));
+            topZ += 1;
+            fig.style.zIndex = String(topZ);
+            fig.classList.add("enfocada");
+            notaEl.textContent = `${fig.dataset.etiqueta}: ${fig.dataset.nota}`;
+
+            if (navigator.vibrate) {
+              navigator.vibrate(40);
+            }
+          });
+        });
       }
 
 // Extra: Rasca 4x4 (máx. 3 caras, reintentar si no gana, confeti + envío a hoja)
