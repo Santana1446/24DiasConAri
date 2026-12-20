@@ -196,6 +196,104 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
+      /*boton que escapa*/
+.contenedor-escape {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px auto 4px;
+      background: linear-gradient(145deg, #fff5eb, #fae1dd);
+      border: 2px solid #d4a373;
+      border-radius: 18px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(139, 0, 0, 0.12);
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .escape-titulo {
+      font-weight: 700;
+      color: #5c2c16;
+      font-size: 1rem;
+    }
+
+    .escape-arena {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 155px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed #d4a373;
+      overflow: hidden;
+    }
+
+    .btn-escape-si {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-115%, -50%) scale(1);
+      background: #c9184a;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(201, 24, 74, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 2;
+    }
+
+    .btn-escape-no {
+      position: absolute;
+      left: 58%;
+      top: 50%;
+      transform: translateY(-50%) scale(1);
+      background: #fff;
+      color: #5c2c16;
+      border: 1.5px solid #d4a373;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: left 0.16s ease, top 0.16s ease, transform 0.16s ease;
+      z-index: 3;
+      touch-action: manipulation;
+    }
+
+    .escape-estado {
+      font-size: 0.9rem;
+      color: #5c2c16;
+      min-height: 22px;
+    }
+
+    .escape-badge {
+      display: none;
+      background: #2a9d8f;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .contenedor-escape.aceptado .escape-arena {
+      display: none;
+    }
+
+    .contenedor-escape.aceptado .escape-badge {
+      display: inline-block;
+    }
+
     /* Cinta dorada vertical y horizontal en cada caja */
     .dia-card::before {
       content: "";
@@ -2263,6 +2361,93 @@
             estado.textContent = `Recuerdo ${foto.dataset.indice} ♥`;
             if (navigator.vibrate) navigator.vibrate(40);
           });
+        });
+      }
+
+	// Extra: Botón que se escapa (trolleo tierno)
+      if (textoCompleto.includes("boton que se escapa")) {
+        const limpiarDisparador = (nodoRaiz) => {
+          if (!nodoRaiz) return;
+          const walker = document.createTreeWalker(nodoRaiz, NodeFilter.SHOW_TEXT);
+          let nodo;
+          while ((nodo = walker.nextNode())) {
+            if (/bot[oó]n\s+que\s+se\s+escapa/i.test(nodo.nodeValue)) {
+              nodo.nodeValue = nodo.nodeValue
+                .replace(/bot[oó]n\s+que\s+se\s+escapa/gi, "")
+                .replace(/\s{2,}/g, " ")
+                .trim();
+            }
+          }
+        };
+
+        const contenedorModal =
+          cuerpo.closest(".modal, .modal-contenido, .tarjeta, .card, .dia-modal, [data-modal]") ||
+          cuerpo.parentElement;
+        limpiarDisparador(contenedorModal || cuerpo);
+
+        const divEscape = document.createElement("div");
+        divEscape.className = "contenedor-escape";
+        divEscape.innerHTML = `
+          <div class="escape-titulo">¿Me vas a seguir queriendo aunque a veces me ponga intenso?</div>
+          <div class="escape-arena" id="arenaEscape">
+            <button type="button" class="btn-escape-si" id="btnEscapeSi">Sí, obvio ♥</button>
+            <button type="button" class="btn-escape-no" id="btnEscapeNo">No</button>
+          </div>
+          <div class="escape-estado" id="estadoEscape">Intenta tocar "No" si puedes</div>
+          <div class="escape-badge" id="badgeEscape">¡Sabía que dirías que sí! ♥</div>
+        `;
+        cuerpo.appendChild(divEscape);
+
+        const arena = divEscape.querySelector("#arenaEscape");
+        const btnSi = divEscape.querySelector("#btnEscapeSi");
+        const btnNo = divEscape.querySelector("#btnEscapeNo");
+        const estado = divEscape.querySelector("#estadoEscape");
+
+        const frasesEscape = [
+          "Ese botón no funcionaaaaaa 😜",
+          "Casi, intenta de nuevo",
+          "Amorrrr por que lo precionas?",
+          "Se está achicando de los nervios..."
+        ];
+
+        let escapes = 0;
+
+        const huir = (e) => {
+          if (e) e.preventDefault();
+          escapes += 1;
+
+          const maxX = Math.max(10, arena.clientWidth - btnNo.offsetWidth - 10);
+          const maxY = Math.max(10, arena.clientHeight - btnNo.offsetHeight - 10);
+
+          const nuevoX = Math.floor(Math.random() * maxX);
+          const nuevoY = Math.floor(Math.random() * maxY);
+          const escalaNo = Math.max(0.55, 1 - escapes * 0.08);
+          const escalaSi = Math.min(1.42, 1 + escapes * 0.08);
+
+          btnNo.style.left = `${nuevoX}px`;
+          btnNo.style.top = `${nuevoY}px`;
+          btnNo.style.transform = `scale(${escalaNo})`;
+
+          btnSi.style.transform = `translate(-115%, -50%) scale(${escalaSi})`;
+          estado.textContent = frasesEscape[(escapes - 1) % frasesEscape.length];
+
+          if (navigator.vibrate) navigator.vibrate(35);
+        };
+
+        btnNo.addEventListener("pointerenter", huir);
+        btnNo.addEventListener("pointerdown", huir);
+        btnNo.addEventListener("click", huir);
+
+        btnSi.addEventListener("click", () => {
+          divEscape.classList.add("aceptado");
+          estado.textContent = "Vale por un abrazo fuerte fuerte fuerte cuando nos veamos y cariñitos en el vientre.";
+
+          if (typeof lanzarConfeti === "function") {
+            lanzarConfeti();
+          }
+          if (navigator.vibrate) {
+            navigator.vibrate([120, 60, 180]);
+          }
         });
       }
 
