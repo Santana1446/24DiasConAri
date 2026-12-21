@@ -299,7 +299,7 @@
       width: 100%;
       box-sizing: border-box;
       margin: 12px auto 4px;
-      background: radial-gradient(circle at top, #3b0613, #110206);
+      background: radial-gradient(circle at 50% 15%, #3a0714, #0d0104 78%);
       border: 2px solid #9e1b32;
       border-radius: 18px;
       padding: 16px 12px;
@@ -307,74 +307,111 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
       color: #ffe5ec;
       position: relative;
       overflow: hidden;
     }
 
-    .hilo-frase {
+    .hilo-estado {
       font-family: Georgia, serif;
       font-style: italic;
-      font-size: 1rem;
-      min-height: 26px;
+      font-size: 0.95rem;
+      min-height: 24px;
       text-align: center;
-      color: #ffd6e0;
-      text-shadow: 0 0 12px rgba(255, 42, 85, 0.65);
+      color: #ffb3c1;
+      text-shadow: 0 0 12px rgba(255, 42, 85, 0.55);
+    }
+
+    .hilo-escena {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      min-height: 255px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .hilo-canvas {
       width: 100%;
-      max-width: 340px;
-      height: 230px;
+      height: 255px;
       border-radius: 14px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 77, 109, 0.35);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 77, 109, 0.28);
       touch-action: none;
       cursor: grab;
+      display: block;
     }
 
-    .hilo-canvas:active {
+    .hilo-canvas.agarrando {
       cursor: grabbing;
     }
 
+    .hilo-canvas.oculto {
+      display: none;
+    }
+
     .hilo-btn {
+      display: none;
       background: linear-gradient(135deg, #b51738, #ff335f);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 10px 20px;
+      padding: 10px 22px;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 42, 85, 0.4);
+      box-shadow: 0 6px 18px rgba(255, 42, 85, 0.42);
+      transition: transform 0.18s ease, opacity 0.25s ease;
     }
 
-    .pergamino-caja {
+    .hilo-btn.visible {
+      display: inline-block;
+    }
+
+    .hilo-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pergamino-desplegado {
       display: none;
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(180deg, #f6e7cb, #e7cca0);
+      background: linear-gradient(180deg, #f7ead2, #e6c99b);
       color: #4a2511;
-      border-radius: 10px;
-      border: 2px solid #c69c6d;
-      box-shadow: inset 0 0 18px rgba(120, 72, 30, 0.25);
+      border-radius: 12px;
+      border: 2px solid #c59b6d;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 0 22px rgba(120, 72, 30, 0.22);
       overflow: hidden;
       max-height: 0;
       opacity: 0;
-      transition: max-height 0.85s ease, opacity 0.55s ease, padding 0.55s ease;
+      transform: scaleY(0.15);
+      transform-origin: top center;
+      transition: max-height 0.9s ease, opacity 0.55s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), padding 0.55s ease;
     }
 
-    .pergamino-caja.abierto {
+    .pergamino-desplegado.abierto {
       display: block;
-      max-height: 520px;
+      max-height: 620px;
       opacity: 1;
-      padding: 18px 16px;
+      transform: scaleY(1);
+      padding: 20px 16px;
+    }
+
+    .pergamino-rodillo {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b88958, #f3dfb9, #b88958);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      margin-bottom: 14px;
     }
 
     .pergamino-titulo {
       font-family: Georgia, serif;
       font-style: italic;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       text-align: center;
       color: #8b1e3f;
       margin-bottom: 10px;
@@ -382,8 +419,8 @@
 
     .pergamino-texto {
       font-family: Georgia, serif;
-      font-size: 0.94rem;
-      line-height: 1.58;
+      font-size: 0.95rem;
+      line-height: 1.6;
       white-space: pre-line;
     }
 
@@ -2885,7 +2922,7 @@
         cuerpo.appendChild(wrap);
       }
 
-// Extra: Hilo rojo con física de cuerda (no pincel) + pergamino
+// Extra: Hilo rojo físico -> nudo de pergamino enrollado (8s) -> se va y desenrolla
       if (textoCompleto.includes("hilo rojo")) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
@@ -2909,226 +2946,294 @@
         const wrap = document.createElement("div");
         wrap.className = "contenedor-hilo";
         wrap.innerHTML = `
-          <div class="hilo-frase" id="fraseHilo">Dicen que un hilo rojo une a dos personas.</div>
-          <canvas class="hilo-canvas" id="canvasHilo" width="340" height="230"></canvas>
-          <button type="button" class="hilo-btn" id="btnJalarHilo">Jalar el hilo ♥</button>
-          <div class="pergamino-caja" id="pergaminoHilo">
-            <div class="pergamino-titulo">Para mi amor</div>
-            <div class="pergamino-texto" id="textoPergamino"></div>
+          <div class="hilo-estado" id="estadoHilo">Toca y jala el hilo rojo para moverlo</div>
+          <div class="hilo-escena">
+            <canvas class="hilo-canvas" id="canvasHilo"></canvas>
+            <div class="pergamino-desplegado" id="pergaminoHilo">
+              <div class="pergamino-rodillo"></div>
+              <div class="pergamino-titulo">Para mi amor</div>
+              <div class="pergamino-texto" id="textoPergamino"></div>
+            </div>
           </div>
+          <button type="button" class="hilo-btn" id="btnDesenrollar">Desenrollar ♥</button>
         `;
         cuerpo.appendChild(wrap);
 
         const canvas = wrap.querySelector("#canvasHilo");
         const ctx = canvas.getContext("2d");
-        const fraseEl = wrap.querySelector("#fraseHilo");
-        const btnJalar = wrap.querySelector("#btnJalarHilo");
+        const estadoEl = wrap.querySelector("#estadoHilo");
+        const btnDesenrollar = wrap.querySelector("#btnDesenrollar");
         const pergamino = wrap.querySelector("#pergaminoHilo");
         const textoEl = wrap.querySelector("#textoPergamino");
 
-        // 1. Cuerda física real (nodos conectados con inercia y longitud fija)
-        const numNodos = 44;
-        const largoSegmento = 8.5;
-        const nodos = Array.from({ length: numNodos }, (_, i) => ({
-          x: 15 + (i / (numNodos - 1)) * (canvas.width - 30),
-          y: canvas.height * 0.55,
-          vx: 0,
-          vy: 0
+        const W = 340;
+        const H = 255;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Hilo físico de 36 puntos con tensión y amortiguación (sin trazos)
+        const N = 36;
+        const segLen = 9.5;
+        const pts = Array.from({ length: N }, (_, i) => ({
+          x: 24 + (i / (N - 1)) * (W - 48),
+          y: H * 0.52,
+          oldX: 24 + (i / (N - 1)) * (W - 48),
+          oldY: H * 0.52
         }));
 
-        let puntero = { x: canvas.width * 0.5, y: canvas.height * 0.45, activo: false };
-        let modoTexto = false;
-        let rafId = null;
-        let tiempo = 0;
+        // Forma objetivo: lazo/nudo amarrando un pergamino enrollado al centro
+        const rollX = W * 0.5;
+        const rollY = H * 0.52;
+        const rollW = 190;
+        const rollH = 54;
 
-        // Partículas para formar "Mi amor" al terminar de estirar
-        const particulas = [];
-        const crearParticulasTexto = () => {
-          const off = document.createElement("canvas");
-          off.width = canvas.width;
-          off.height = canvas.height;
-          const octx = off.getContext("2d");
-          octx.fillStyle = "#fff";
-          octx.font = "italic 54px Georgia, serif";
-          octx.textAlign = "center";
-          octx.textBaseline = "middle";
-          octx.fillText("Mi amor", off.width / 2, off.height / 2);
-
-          const data = octx.getImageData(0, 0, off.width, off.height).data;
-          particulas.length = 0;
-          for (let y = 0; y < off.height; y += 5) {
-            for (let x = 0; x < off.width; x += 5) {
-              if (data[(y * off.width + x) * 4 + 3] > 120) {
-                const origen = nodos[Math.floor(Math.random() * nodos.length)];
-                particulas.push({
-                  x: origen.x,
-                  y: origen.y,
-                  tx: x,
-                  ty: y,
-                  vx: 0,
-                  vy: 0
-                });
-              }
-            }
+        const puntosNudo = Array.from({ length: N }, (_, i) => {
+          const t = i / (N - 1);
+          if (t < 0.22) {
+            // Cola izquierda del lazo
+            const k = t / 0.22;
+            return { x: rollX - 18 - k * 56, y: rollY + 14 + Math.sin(k * Math.PI) * 18 };
           }
-        };
+          if (t < 0.5) {
+            // Vuelta alrededor del rollo
+            const k = (t - 0.22) / 0.28;
+            return { x: rollX - rollW * 0.46 + k * rollW * 0.92, y: rollY + Math.sin(k * Math.PI * 2) * (rollH * 0.46) };
+          }
+          if (t < 0.76) {
+            // Moño central
+            const k = (t - 0.5) / 0.26;
+            const ang = k * Math.PI * 2;
+            return { x: rollX + Math.cos(ang) * 28, y: rollY - rollH * 0.52 + Math.sin(ang * 2) * 11 };
+          }
+          // Cola derecha colgando
+          const k = (t - 0.76) / 0.24;
+          return { x: rollX + 18 + k * 58, y: rollY + 18 + k * 28 };
+        });
+
+        let fase = "libre"; // "libre" | "amarrando" | "amarrado" | "saliendo" | "abierto"
+        let agarradoIdx = -1;
+        let puntero = { x: 0, y: 0 };
+        let timerInicio = null;
+        let timerAmarre = null;
+        let tAnim = 0;
+        let salidaProgreso = 0;
+        let rafId = null;
 
         const getPos = (e) => {
           const rect = canvas.getBoundingClientRect();
           return {
-            x: ((e.clientX - rect.left) / rect.width) * canvas.width,
-            y: ((e.clientY - rect.top) / rect.height) * canvas.height
+            x: ((e.clientX - rect.left) / rect.width) * W,
+            y: ((e.clientY - rect.top) / rect.height) * H
           };
         };
 
+        const iniciarCuentaRegresiva = () => {
+          if (timerInicio || fase !== "libre") return;
+          timerInicio = setTimeout(() => {
+            if (fase !== "libre") return;
+            fase = "amarrando";
+            agarradoIdx = -1;
+            canvas.classList.remove("agarrando");
+            estadoEl.textContent = "El hilo está atando el pergamino...";
+            timerAmarre = setTimeout(() => {
+              if (fase === "amarrando") {
+                fase = "amarrado";
+                estadoEl.textContent = "Jala el hilo o toca Desenrollar";
+                btnDesenrollar.classList.add("visible");
+              }
+            }, 1300);
+          }, 8000);
+        };
+
         canvas.addEventListener("pointerdown", (e) => {
-          puntero = { ...getPos(e), activo: true };
-          canvas.setPointerCapture(e.pointerId);
-          fraseEl.textContent = "Se puede enredar... y estirar.";
+          const pos = getPos(e);
+          puntero = pos;
+
+          if (fase === "amarrado") {
+            desenrollar();
+            return;
+          }
+          if (fase !== "libre") return;
+
+          // Buscar el punto del hilo más cercano (radio de agarre)
+          let mejor = -1;
+          let menorDist = 42;
+          for (let i = 0; i < N; i++) {
+            const d = Math.hypot(pts[i].x - pos.x, pts[i].y - pos.y);
+            if (d < menorDist) {
+              menorDist = d;
+              mejor = i;
+            }
+          }
+
+          if (mejor !== -1) {
+            agarradoIdx = mejor;
+            canvas.classList.add("agarrando");
+            iniciarCuentaRegresiva();
+          }
         });
 
         canvas.addEventListener("pointermove", (e) => {
-          if (!puntero.activo) return;
-          const pos = getPos(e);
-          puntero.x = pos.x;
-          puntero.y = pos.y;
+          if (fase !== "libre" || agarradoIdx === -1) return;
+          puntero = getPos(e);
         });
 
         const soltar = () => {
-          puntero.activo = false;
+          agarradoIdx = -1;
+          canvas.classList.remove("agarrando");
         };
         canvas.addEventListener("pointerup", soltar);
         canvas.addEventListener("pointercancel", soltar);
 
-        const actualizarCuerda = () => {
-          tiempo += 0.04;
+        const pasoFisica = () => {
+          tAnim += 0.035;
 
-          // Extremos anclados con leve respiración
-          nodos[0].x = 12;
-          nodos[0].y = canvas.height * 0.58 + Math.sin(tiempo) * 8;
-          nodos[numNodos - 1].x = canvas.width - 12;
-          nodos[numNodos - 1].y = canvas.height * 0.58 + Math.cos(tiempo * 0.9) * 8;
+          if (fase === "libre") {
+            for (let i = 0; i < N; i++) {
+              const p = pts[i];
+              const vx = (p.x - p.oldX) * 0.94;
+              const vy = (p.y - p.oldY) * 0.94;
+              p.oldX = p.x;
+              p.oldY = p.y;
 
-          // Si el usuario arrastra, el nodo más cercano sigue el dedo y tira de la cuerda
-          if (puntero.activo) {
-            let idxCercano = 1;
-            let menorDist = Infinity;
-            for (let i = 1; i < numNodos - 1; i++) {
-              const d = Math.hypot(nodos[i].x - puntero.x, nodos[i].y - puntero.y);
-              if (d < menorDist) {
-                menorDist = d;
-                idxCercano = i;
+              // Onda suave ambiental para que parezca un hilo reposando
+              const ondaY = Math.sin(tAnim + i * 0.22) * 0.14;
+              p.x += vx;
+              p.y += vy + ondaY;
+            }
+
+            if (agarradoIdx !== -1) {
+              pts[agarradoIdx].x += (puntero.x - pts[agarradoIdx].x) * 0.65;
+              pts[agarradoIdx].y += (puntero.y - pts[agarradoIdx].y) * 0.65;
+            }
+
+            // Mantener distancia de cuerda (Verlet)
+            for (let iter = 0; iter < 8; iter++) {
+              for (let i = 0; i < N - 1; i++) {
+                const a = pts[i];
+                const b = pts[i + 1];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy) || 0.001;
+                const diff = (dist - segLen) / dist;
+                a.x += dx * diff * 0.5;
+                a.y += dy * diff * 0.5;
+                b.x -= dx * diff * 0.5;
+                b.y -= dy * diff * 0.5;
+              }
+              // Límites suaves dentro del espacio oscuro
+              for (let i = 0; i < N; i++) {
+                pts[i].x = Math.max(12, Math.min(W - 12, pts[i].x));
+                pts[i].y = Math.max(18, Math.min(H - 18, pts[i].y));
               }
             }
-            nodos[idxCercano].x += (puntero.x - nodos[idxCercano].x) * 0.45;
-            nodos[idxCercano].y += (puntero.y - nodos[idxCercano].y) * 0.45;
-          }
+          } else if (fase === "amarrando" || fase === "amarrado") {
+            const vel = fase === "amarrando" ? 0.11 : 0.22;
+            for (let i = 0; i < N; i++) {
+              pts[i].x += (puntosNudo[i].x - pts[i].x) * vel;
+              pts[i].y += (puntosNudo[i].y - pts[i].y) * vel;
+            }
+          } else if (fase === "saliendo") {
+            salidaProgreso += 0.045;
+            for (let i = 0; i < N; i++) {
+              pts[i].x += 18 + i * 0.45;
+              pts[i].y -= 6 + Math.sin(salidaProgreso * 6 + i * 0.3) * 2.5;
+            }
+            if (salidaProgreso >= 1) {
+              fase = "abierto";
+              cancelAnimationFrame(rafId);
+              canvas.classList.add("oculto");
+              btnDesenrollar.classList.remove("visible");
+              estadoEl.textContent = "Pergamino desenrollado ♥";
+              pergamino.classList.add("abierto");
+              if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
 
-          // Física + onda suave para que nunca quede rígida
-          for (let i = 1; i < numNodos - 1; i++) {
-            const n = nodos[i];
-            n.vy += Math.sin(tiempo * 1.6 + i * 0.35) * 0.14;
-            n.vx *= 0.88;
-            n.vy *= 0.88;
-            n.x += n.vx;
-            n.y += n.vy;
-          }
-
-          // Restricción de distancia (varias iteraciones para que se sienta como hilo real)
-          for (let iter = 0; iter < 6; iter++) {
-            for (let i = 0; i < numNodos - 1; i++) {
-              const a = nodos[i];
-              const b = nodos[i + 1];
-              const dx = b.x - a.x;
-              const dy = b.y - a.y;
-              const dist = Math.hypot(dx, dy) || 0.001;
-              const diff = (dist - largoSegmento) / dist;
-
-              const pesoA = i === 0 ? 0 : 0.5;
-              const pesoB = i + 1 === numNodos - 1 ? 0 : 0.5;
-
-              a.x += dx * diff * pesoA;
-              a.y += dy * diff * pesoA;
-              b.x -= dx * diff * pesoB;
-              b.y -= dy * diff * pesoB;
+              const carta =
+                String(info?.mensaje || "").trim() ||
+                "No sé cuántas vueltas dio este hilo antes de encontrarte, pero siempre tuvo un extremo atado a ti.";
+              let idx = 0;
+              const timer = setInterval(() => {
+                textoEl.textContent += carta.charAt(idx);
+                idx += 1;
+                if (idx >= carta.length) clearInterval(timer);
+              }, 24);
             }
           }
         };
 
-        const dibujarCuerda = () => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const dibujarPergaminoEnrollado = (alpha = 1) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const x = rollX - rollW / 2;
+          const y = rollY - rollH / 2;
+
+          const grad = ctx.createLinearGradient(0, y, 0, y + rollH);
+          grad.addColorStop(0, "#b88958");
+          grad.addColorStop(0.25, "#f5e4c3");
+          grad.addColorStop(0.55, "#e2c391");
+          grad.addColorStop(1, "#9c6d3e");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, rollW, rollH, 24);
+          ctx.fill();
+
+          // Bordes laterales del rollo
+          ctx.fillStyle = "#8c5d32";
+          ctx.beginPath();
+          ctx.ellipse(x + 6, rollY, 8, rollH * 0.48, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + rollW - 6, rollY, 8, rollH * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const dibujarHilo = () => {
+          ctx.clearRect(0, 0, W, H);
+
+          if (fase === "amarrando" || fase === "amarrado" || fase === "saliendo") {
+            dibujarPergaminoEnrollado(fase === "saliendo" ? Math.max(0, 1 - salidaProgreso) : 1);
+          }
+
           ctx.save();
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
           ctx.shadowColor = "#ff1e4d";
-          ctx.shadowBlur = 16;
-          ctx.strokeStyle = "#ff4d6d";
-          ctx.lineWidth = 3;
+          ctx.shadowBlur = 18;
+          ctx.strokeStyle = "#ff3b63";
+          ctx.lineWidth = 4;
 
           ctx.beginPath();
-          ctx.moveTo(nodos[0].x, nodos[0].y);
-          for (let i = 1; i < numNodos - 1; i++) {
-            const xc = (nodos[i].x + nodos[i + 1].x) * 0.5;
-            const yc = (nodos[i].y + nodos[i + 1].y) * 0.5;
-            ctx.quadraticCurveTo(nodos[i].x, nodos[i].y, xc, yc);
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < N - 1; i++) {
+            const xc = (pts[i].x + pts[i + 1].x) * 0.5;
+            const yc = (pts[i].y + pts[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
           }
-          ctx.lineTo(nodos[numNodos - 1].x, nodos[numNodos - 1].y);
+          ctx.lineTo(pts[N - 1].x, pts[N - 1].y);
           ctx.stroke();
-
-          if (modoTexto) {
-            ctx.fillStyle = "#ff758f";
-            for (const p of particulas) {
-              p.vx = (p.vx + (p.tx - p.x) * 0.08) * 0.82;
-              p.vy = (p.vy + (p.ty - p.y) * 0.08) * 0.82;
-              p.x += p.vx;
-              p.y += p.vy;
-              ctx.fillRect(p.x, p.y, 2.5, 2.5);
-            }
-          }
           ctx.restore();
         };
 
+        const desenrollar = () => {
+          if (fase === "saliendo" || fase === "abierto") return;
+          clearTimeout(timerInicio);
+          clearTimeout(timerAmarre);
+          fase = "saliendo";
+          salidaProgreso = 0;
+          estadoEl.textContent = "Desatando el hilo...";
+        };
+
+        btnDesenrollar.addEventListener("click", desenrollar);
+
         const loop = () => {
-          actualizarCuerda();
-          dibujarCuerda();
-          rafId = requestAnimationFrame(loop);
+          pasoFisica();
+          dibujarHilo();
+          if (fase !== "abierto") rafId = requestAnimationFrame(loop);
         };
         loop();
-
-        const cartaHilo =
-          String(info?.mensaje || "").trim() ||
-          "No sé cuántas vueltas dio este hilo antes de encontrarte. Se enredó en tonterias, se estiró más de lo que pensé que aguantaría.\n\nPero nunca se rompió, ni tampoco lo hara, y ahora entiendo por qué: siempre tuvo un extremo atado a ti, Preciosa.";
-
-        let faseJale = 0;
-        btnJalar.addEventListener("click", () => {
-          if (faseJale === 0) {
-            faseJale = 1;
-            modoTexto = true;
-            crearParticulasTexto();
-            fraseEl.textContent = "El mío siempre llega hasta ti.";
-            btnJalar.textContent = "Abrir pergamino ♥";
-            if (navigator.vibrate) navigator.vibrate(60);
-            return;
-          }
-
-          if (faseJale === 1) {
-            faseJale = 2;
-            cancelAnimationFrame(rafId);
-            canvas.style.display = "none";
-            btnJalar.style.display = "none";
-            pergamino.classList.add("abierto");
-            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
-
-            let idx = 0;
-            const timer = setInterval(() => {
-              textoEl.textContent += cartaHilo.charAt(idx);
-              idx += 1;
-              if (idx >= cartaHilo.length) clearInterval(timer);
-            }, 24);
-          }
-        });
       }
-
 // Extra: Rasca 4x4 (máx. 3 caras, reintentar si no gana, confeti + envío a hoja)
       const etiquetaRasca = "[rasca]";
       const textoActual = `${titulo?.textContent || ""} ${cuerpo?.textContent || ""} ${info?.mensaje || ""}`;
