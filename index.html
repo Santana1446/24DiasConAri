@@ -299,7 +299,7 @@
       width: 100%;
       box-sizing: border-box;
       margin: 12px auto 4px;
-      background: radial-gradient(circle at top, #3a0612, #120206);
+      background: radial-gradient(circle at top, #3b0613, #110206);
       border: 2px solid #9e1b32;
       border-radius: 18px;
       padding: 16px 12px;
@@ -314,40 +314,46 @@
     }
 
     .hilo-frase {
-      font-size: 0.95rem;
-      min-height: 24px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 1rem;
+      min-height: 26px;
       text-align: center;
-      color: #ffb3c1;
-      font-weight: 600;
+      color: #ffd6e0;
+      text-shadow: 0 0 12px rgba(255, 42, 85, 0.65);
     }
 
     .hilo-canvas {
       width: 100%;
       max-width: 340px;
-      height: 220px;
+      height: 230px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 77, 109, 0.35);
       touch-action: none;
       cursor: grab;
     }
 
+    .hilo-canvas:active {
+      cursor: grabbing;
+    }
+
     .hilo-btn {
-      background: linear-gradient(135deg, #c9184a, #ff4d6d);
+      background: linear-gradient(135deg, #b51738, #ff335f);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 10px 18px;
+      padding: 10px 20px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(201, 24, 74, 0.35);
+      box-shadow: 0 6px 18px rgba(255, 42, 85, 0.4);
     }
 
     .pergamino-caja {
       display: none;
       width: 100%;
       max-width: 340px;
-      background: linear-gradient(180deg, #f6e7cb, #ead2a8);
+      background: linear-gradient(180deg, #f6e7cb, #e7cca0);
       color: #4a2511;
       border-radius: 10px;
       border: 2px solid #c69c6d;
@@ -355,12 +361,12 @@
       overflow: hidden;
       max-height: 0;
       opacity: 0;
-      transition: max-height 0.8s ease, opacity 0.5s ease, padding 0.5s ease;
+      transition: max-height 0.85s ease, opacity 0.55s ease, padding 0.55s ease;
     }
 
     .pergamino-caja.abierto {
       display: block;
-      max-height: 460px;
+      max-height: 520px;
       opacity: 1;
       padding: 18px 16px;
     }
@@ -368,7 +374,7 @@
     .pergamino-titulo {
       font-family: Georgia, serif;
       font-style: italic;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       text-align: center;
       color: #8b1e3f;
       margin-bottom: 10px;
@@ -377,7 +383,7 @@
     .pergamino-texto {
       font-family: Georgia, serif;
       font-size: 0.94rem;
-      line-height: 1.55;
+      line-height: 1.58;
       white-space: pre-line;
     }
 
@@ -2879,7 +2885,7 @@
         cuerpo.appendChild(wrap);
       }
 
-// Extra: Hilo rojo interactivo + pergamino desplegable
+// Extra: Hilo rojo con física de cuerda (no pincel) + pergamino
       if (textoCompleto.includes("hilo rojo")) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
@@ -2903,8 +2909,8 @@
         const wrap = document.createElement("div");
         wrap.className = "contenedor-hilo";
         wrap.innerHTML = `
-          <div class="hilo-frase" id="fraseHilo">Dicen que un hilo rojo une a dos personas. Arrástralo con el dedo.</div>
-          <canvas class="hilo-canvas" id="canvasHilo" width="340" height="220"></canvas>
+          <div class="hilo-frase" id="fraseHilo">Dicen que un hilo rojo une a dos personas.</div>
+          <canvas class="hilo-canvas" id="canvasHilo" width="340" height="230"></canvas>
           <button type="button" class="hilo-btn" id="btnJalarHilo">Jalar el hilo ♥</button>
           <div class="pergamino-caja" id="pergaminoHilo">
             <div class="pergamino-titulo">Para mi amor</div>
@@ -2920,98 +2926,206 @@
         const pergamino = wrap.querySelector("#pergaminoHilo");
         const textoEl = wrap.querySelector("#textoPergamino");
 
-        const puntos = [];
-        let trazos = 0;
-        let dibujando = false;
+        // 1. Cuerda física real (nodos conectados con inercia y longitud fija)
+        const numNodos = 44;
+        const largoSegmento = 8.5;
+        const nodos = Array.from({ length: numNodos }, (_, i) => ({
+          x: 15 + (i / (numNodos - 1)) * (canvas.width - 30),
+          y: canvas.height * 0.55,
+          vx: 0,
+          vy: 0
+        }));
 
-        const frases = [
-          "Se puede estirar...",
-          "Nunca se rompe.",
-          "El mío siempre llega hasta ti."
-        ];
+        let puntero = { x: canvas.width * 0.5, y: canvas.height * 0.45, activo: false };
+        let modoTexto = false;
+        let rafId = null;
+        let tiempo = 0;
+
+        // Partículas para formar "Mi amor" al terminar de estirar
+        const particulas = [];
+        const crearParticulasTexto = () => {
+          const off = document.createElement("canvas");
+          off.width = canvas.width;
+          off.height = canvas.height;
+          const octx = off.getContext("2d");
+          octx.fillStyle = "#fff";
+          octx.font = "italic 54px Georgia, serif";
+          octx.textAlign = "center";
+          octx.textBaseline = "middle";
+          octx.fillText("Mi amor", off.width / 2, off.height / 2);
+
+          const data = octx.getImageData(0, 0, off.width, off.height).data;
+          particulas.length = 0;
+          for (let y = 0; y < off.height; y += 5) {
+            for (let x = 0; x < off.width; x += 5) {
+              if (data[(y * off.width + x) * 4 + 3] > 120) {
+                const origen = nodos[Math.floor(Math.random() * nodos.length)];
+                particulas.push({
+                  x: origen.x,
+                  y: origen.y,
+                  tx: x,
+                  ty: y,
+                  vx: 0,
+                  vy: 0
+                });
+              }
+            }
+          }
+        };
 
         const getPos = (e) => {
           const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
           return {
-            x: (e.clientX - rect.left) * scaleX,
-            y: (e.clientY - rect.top) * scaleY
+            x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+            y: ((e.clientY - rect.top) / rect.height) * canvas.height
           };
         };
 
-        const pintarHilo = (pointerPos = null) => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const lista = pointerPos ? [...puntos, pointerPos] : puntos;
-          if (lista.length < 2) return;
-
-          ctx.save();
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.shadowColor = "#ff2a55";
-          ctx.shadowBlur = 14;
-          ctx.strokeStyle = "#ff4d6d";
-          ctx.lineWidth = 3.2;
-
-          ctx.beginPath();
-          ctx.moveTo(lista[0].x, lista[0].y);
-          for (let i = 1; i < lista.length; i++) {
-            ctx.lineTo(lista[i].x, lista[i].y);
-          }
-          ctx.stroke();
-          ctx.restore();
-        };
-
-        // Hilo base inicial
-        puntos.push(
-          { x: 20, y: canvas.height / 2 },
-          { x: canvas.width / 2, y: canvas.height / 2 - 18 },
-          { x: canvas.width - 20, y: canvas.height / 2 }
-        );
-        pintarHilo();
-
         canvas.addEventListener("pointerdown", (e) => {
-          dibujando = true;
+          puntero = { ...getPos(e), activo: true };
           canvas.setPointerCapture(e.pointerId);
-          const pos = getPos(e);
-          puntos.push(pos);
-          trazos += 1;
-          fraseEl.textContent = frases[Math.min(trazos - 1, frases.length - 1)];
-          pintarHilo(pos);
+          fraseEl.textContent = "Se puede enredar... y estirar.";
         });
 
         canvas.addEventListener("pointermove", (e) => {
-          if (!dibujando) return;
+          if (!puntero.activo) return;
           const pos = getPos(e);
-          puntos.push(pos);
-          if (puntos.length > 90) puntos.shift();
-          pintarHilo(pos);
+          puntero.x = pos.x;
+          puntero.y = pos.y;
         });
 
         const soltar = () => {
-          dibujando = false;
-          pintarHilo();
+          puntero.activo = false;
         };
         canvas.addEventListener("pointerup", soltar);
         canvas.addEventListener("pointercancel", soltar);
 
+        const actualizarCuerda = () => {
+          tiempo += 0.04;
+
+          // Extremos anclados con leve respiración
+          nodos[0].x = 12;
+          nodos[0].y = canvas.height * 0.58 + Math.sin(tiempo) * 8;
+          nodos[numNodos - 1].x = canvas.width - 12;
+          nodos[numNodos - 1].y = canvas.height * 0.58 + Math.cos(tiempo * 0.9) * 8;
+
+          // Si el usuario arrastra, el nodo más cercano sigue el dedo y tira de la cuerda
+          if (puntero.activo) {
+            let idxCercano = 1;
+            let menorDist = Infinity;
+            for (let i = 1; i < numNodos - 1; i++) {
+              const d = Math.hypot(nodos[i].x - puntero.x, nodos[i].y - puntero.y);
+              if (d < menorDist) {
+                menorDist = d;
+                idxCercano = i;
+              }
+            }
+            nodos[idxCercano].x += (puntero.x - nodos[idxCercano].x) * 0.45;
+            nodos[idxCercano].y += (puntero.y - nodos[idxCercano].y) * 0.45;
+          }
+
+          // Física + onda suave para que nunca quede rígida
+          for (let i = 1; i < numNodos - 1; i++) {
+            const n = nodos[i];
+            n.vy += Math.sin(tiempo * 1.6 + i * 0.35) * 0.14;
+            n.vx *= 0.88;
+            n.vy *= 0.88;
+            n.x += n.vx;
+            n.y += n.vy;
+          }
+
+          // Restricción de distancia (varias iteraciones para que se sienta como hilo real)
+          for (let iter = 0; iter < 6; iter++) {
+            for (let i = 0; i < numNodos - 1; i++) {
+              const a = nodos[i];
+              const b = nodos[i + 1];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.001;
+              const diff = (dist - largoSegmento) / dist;
+
+              const pesoA = i === 0 ? 0 : 0.5;
+              const pesoB = i + 1 === numNodos - 1 ? 0 : 0.5;
+
+              a.x += dx * diff * pesoA;
+              a.y += dy * diff * pesoA;
+              b.x -= dx * diff * pesoB;
+              b.y -= dy * diff * pesoB;
+            }
+          }
+        };
+
+        const dibujarCuerda = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.shadowColor = "#ff1e4d";
+          ctx.shadowBlur = 16;
+          ctx.strokeStyle = "#ff4d6d";
+          ctx.lineWidth = 3;
+
+          ctx.beginPath();
+          ctx.moveTo(nodos[0].x, nodos[0].y);
+          for (let i = 1; i < numNodos - 1; i++) {
+            const xc = (nodos[i].x + nodos[i + 1].x) * 0.5;
+            const yc = (nodos[i].y + nodos[i + 1].y) * 0.5;
+            ctx.quadraticCurveTo(nodos[i].x, nodos[i].y, xc, yc);
+          }
+          ctx.lineTo(nodos[numNodos - 1].x, nodos[numNodos - 1].y);
+          ctx.stroke();
+
+          if (modoTexto) {
+            ctx.fillStyle = "#ff758f";
+            for (const p of particulas) {
+              p.vx = (p.vx + (p.tx - p.x) * 0.08) * 0.82;
+              p.vy = (p.vy + (p.ty - p.y) * 0.08) * 0.82;
+              p.x += p.vx;
+              p.y += p.vy;
+              ctx.fillRect(p.x, p.y, 2.5, 2.5);
+            }
+          }
+          ctx.restore();
+        };
+
+        const loop = () => {
+          actualizarCuerda();
+          dibujarCuerda();
+          rafId = requestAnimationFrame(loop);
+        };
+        loop();
+
         const cartaHilo =
-          "No sé cuántas vueltas dio este hilo antes de encontrarte. Se enredó en lugares que no eran, se estiró más de lo que pensé que aguantaría.\n\nPero nunca se rompió, y ahora entiendo por qué: siempre tuvo un extremo atado a ti preciosa.";
+          String(info?.mensaje || "").trim() ||
+          "No sé cuántas vueltas dio este hilo antes de encontrarte. Se enredó en tonterias, se estiró más de lo que pensé que aguantaría.\n\nPero nunca se rompió, ni tampoco lo hara, y ahora entiendo por qué: siempre tuvo un extremo atado a ti, Preciosa.";
 
-        let abierto = false;
+        let faseJale = 0;
         btnJalar.addEventListener("click", () => {
-          if (abierto) return;
-          abierto = true;
-          pergamino.classList.add("abierto");
-          btnJalar.textContent = "Hilo desenrollado ♥";
-          if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+          if (faseJale === 0) {
+            faseJale = 1;
+            modoTexto = true;
+            crearParticulasTexto();
+            fraseEl.textContent = "El mío siempre llega hasta ti.";
+            btnJalar.textContent = "Abrir pergamino ♥";
+            if (navigator.vibrate) navigator.vibrate(60);
+            return;
+          }
 
-          let idx = 0;
-          const timer = setInterval(() => {
-            textoEl.textContent += cartaHilo.charAt(idx);
-            idx += 1;
-            if (idx >= cartaHilo.length) clearInterval(timer);
-          }, 26);
+          if (faseJale === 1) {
+            faseJale = 2;
+            cancelAnimationFrame(rafId);
+            canvas.style.display = "none";
+            btnJalar.style.display = "none";
+            pergamino.classList.add("abierto");
+            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+
+            let idx = 0;
+            const timer = setInterval(() => {
+              textoEl.textContent += cartaHilo.charAt(idx);
+              idx += 1;
+              if (idx >= cartaHilo.length) clearInterval(timer);
+            }, 24);
+          }
         });
       }
 
