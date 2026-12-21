@@ -2955,7 +2955,7 @@
         cuerpo.appendChild(wrap);
       }
 
-// Extra: Hilo rojo físico -> nudo de pergamino enrollado (8s) -> se va, desenrolla y muestra fotos_url
+// Extra: Hilo rojo físico -> nudo de pergamino enrollado (8s) -> se va, desenrolla y muestra fotos_pergamino
       if (/hilo\s+rojo/i.test(textoCompleto)) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
@@ -2984,7 +2984,7 @@
             <canvas class="hilo-canvas" id="canvasHilo"></canvas>
             <div class="pergamino-desplegado" id="pergaminoHilo">
               <div class="pergamino-rodillo"></div>
-              <div class="pergamino-titulo">Para mi amor</div>
+              <div class="pergamino-titulo">Para mi niña</div>
               <div class="pergamino-texto" id="textoPergamino"></div>
               <div class="pergamino-fotos" id="fotosPergamino"></div>
             </div>
@@ -3059,12 +3059,7 @@
         };
 
         const obtenerFotosPergamino = () => {
-          const fuente =
-            info?.fotos_url ??
-            info?.["fotos_url"] ??
-            info?.fotos ??
-            info?.collage ??
-            "";
+          const fuente = info?.fotos_pergamino ?? info?.["fotos_pergamino"] ?? "";
 
           const lista = Array.isArray(fuente)
             ? fuente
@@ -3076,10 +3071,11 @@
         };
 
         const renderizarFotosPergamino = () => {
+          const destino = pergamino?.querySelector("#fotosPergamino");
           const urls = obtenerFotosPergamino();
-          if (!fotosEl) return;
+          if (!destino) return;
 
-          fotosEl.innerHTML = "";
+          destino.innerHTML = "";
           if (!urls.length) return;
 
           urls.forEach((url) => {
@@ -3096,7 +3092,7 @@
             };
 
             marco.appendChild(img);
-            fotosEl.appendChild(marco);
+            destino.appendChild(marco);
           });
         };
 
