@@ -2955,7 +2955,7 @@
         cuerpo.appendChild(wrap);
       }
 
-// Extra: Hilo rojo físico -> nudo de pergamino enrollado (8s) -> se va, desenrolla y muestra fotos
+// Extra: Hilo rojo físico -> nudo de pergamino enrollado (8s) -> se va, desenrolla y muestra fotos_url
       if (/hilo\s+rojo/i.test(textoCompleto)) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
@@ -3053,22 +3053,35 @@
         let salidaProgreso = 0;
         let rafId = null;
 
+        const normalizarDrive = (url) => {
+          const match = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+          return match ? `https://lh3.googleusercontent.com/d/${match[1]}` : url;
+        };
+
         const obtenerFotosPergamino = () => {
-          const fuente = info?.fotos ?? info?.collage ?? "";
-          if (Array.isArray(fuente)) {
-            return fuente.map((u) => String(u).trim()).filter(Boolean);
-          }
-          return String(fuente)
-            .split(/[\n,|]+/)
-            .map((u) => u.trim())
+          const fuente =
+            info?.fotos_url ??
+            info?.["fotos_url"] ??
+            info?.fotos ??
+            info?.collage ??
+            "";
+
+          const lista = Array.isArray(fuente)
+            ? fuente
+            : String(fuente).split(/[\n,|]+/);
+
+          return lista
+            .map((u) => normalizarDrive(String(u).trim()))
             .filter(Boolean);
         };
 
         const renderizarFotosPergamino = () => {
           const urls = obtenerFotosPergamino();
-          if (!urls.length || !fotosEl) return;
+          if (!fotosEl) return;
 
           fotosEl.innerHTML = "";
+          if (!urls.length) return;
+
           urls.forEach((url) => {
             const marco = document.createElement("div");
             marco.className = "pergamino-polaroid";
@@ -3076,8 +3089,11 @@
             const img = document.createElement("img");
             img.src = url;
             img.alt = "Recuerdo";
-            img.loading = "lazy";
-            img.onerror = () => marco.remove();
+            img.loading = "eager";
+            img.onerror = () => {
+              console.error("No cargó la imagen del pergamino:", url);
+              marco.remove();
+            };
 
             marco.appendChild(img);
             fotosEl.appendChild(marco);
