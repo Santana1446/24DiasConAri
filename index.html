@@ -3476,14 +3476,43 @@
         const pieEl = wrap.querySelector("#pieUniverso");
         const btnReset = wrap.querySelector("#btnResetUniverso");
 
-        const cargarThree = () =>
+        const urlsThree = [
+          "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js",
+          "https://unpkg.com/three@0.169.0/build/three.min.js",
+          "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.169.0/three.min.js"
+        ];
+
+        const cargarThreeDesdeEspejos = () =>
           new Promise((resolve, reject) => {
             if (window.THREE) return resolve(window.THREE);
-            const s = document.createElement("script");
-            s.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
-            s.onload = () => resolve(window.THREE);
-            s.onerror = () => reject(new Error("No cargó Three.js"));
-            document.head.appendChild(s);
+
+            let idx = 0;
+            const intentar = () => {
+              if (idx >= urlsThree.length) {
+                reject(new Error("Todos los CDN fallaron"));
+                return;
+              }
+              const s = document.createElement("script");
+              s.src = urlsThree[idx++];
+              s.async = true;
+              const timer = setTimeout(() => {
+                s.onload = null;
+                s.onerror = null;
+                intentar();
+              }, 2200);
+
+              s.onload = () => {
+                clearTimeout(timer);
+                if (window.THREE) resolve(window.THREE);
+                else intentar();
+              };
+              s.onerror = () => {
+                clearTimeout(timer);
+                intentar();
+              };
+              document.head.appendChild(s);
+            };
+            intentar();
           });
 
         const iniciarEscena3D = (THREE) => {
@@ -3614,10 +3643,10 @@
             }
           };
 
-          const frases = ["Sabes...", "Eres", "Mi Universo Entero"];
+          const frases = ["Te quiero", "Mucho", "Preciosa"];
           let idxFrase = 0;
           let timerFrase = null;
-          let fase = "espera"; // "espera" | "cargando" | "universo"
+          let fase = "espera";
           let carga = 0;
           let presionando = false;
           let arrastrando = false;
@@ -3716,10 +3745,215 @@
           animar();
         };
 
-        cargarThree()
+        const iniciarRespaldo3D = () => {
+          const canvas = document.createElement("canvas");
+          const W = Math.max(escenaEl.clientWidth || 320, 260);
+          const H = Math.max(escenaEl.clientHeight || 260, 220);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
+          canvas.style.display = "block";
+          escenaEl.prepend(canvas);
+
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const estrellas = Array.from({ length: 240 }, () => ({
+            x: (Math.random() - 0.5) * 32,
+            y: (Math.random() - 0.5) * 24,
+            z: Math.random() * 28 + 2
+          }));
+
+          const planetas = [
+            { x: -0.34, y: -0.22, r: 15, color: "#c084fc", anillo: true },
+            { x: 0.36, y: -0.18, r: 19, color: "#fb7185", anillo: false },
+            { x: 0.31, y: 0.25, r: 11, color: "#38bdf8", anillo: true }
+          ];
+
+          const frases = ["Te quiero", "Mucho", "Preciosa"];
+          let idxFrase = 0;
+          let timerFrase = null;
+          let fase = "espera";
+          let carga = 0;
+          let presionando = false;
+          let arrastrando = false;
+          let prevX = 0;
+          let prevY = 0;
+          let rotY = 0;
+          let rotX = 0;
+          let puntos = [];
+
+          const muestrearFrase = (frase) => {
+            const off = document.createElement("canvas");
+            off.width = 512;
+            off.height = 180;
+            const octx = off.getContext("2d");
+            let fontSize = 96;
+            octx.font = `700 ${fontSize}px Georgia, serif`;
+            while (octx.measureText(frase).width > 430 && fontSize > 28) {
+              fontSize -= 4;
+              octx.font = `700 ${fontSize}px Georgia, serif`;
+            }
+            octx.fillStyle = "#fff";
+            octx.textAlign = "center";
+            octx.textBaseline = "middle";
+            octx.fillText(frase, off.width / 2, off.height / 2);
+
+            const data = octx.getImageData(0, 0, off.width, off.height).data;
+            const coords = [];
+            for (let y = 0; y < off.height; y += 5) {
+              for (let x = 0; x < off.width; x += 5) {
+                if (data[(y * off.width + x) * 4 + 3] > 140) {
+                  coords.push({
+                    tx: ((x - off.width / 2) / off.width) * (W * 0.78),
+                    ty: ((y - off.height / 2) / off.height) * (H * 0.44),
+                    tz: (Math.random() - 0.5) * 44
+                  });
+                }
+              }
+            }
+
+            puntos = coords.map((c, i) => {
+              const prev = puntos[i] || { x: 0, y: 0, z: 0 };
+              return { x: prev.x, y: prev.y, z: prev.z, tx: c.tx, ty: c.ty, tz: c.tz };
+            });
+          };
+
+          const activar = () => {
+            fase = "universo";
+            presionando = false;
+            progEl.classList.remove("activo");
+            avisoEl.textContent = "Arrastra para girar el universo 3D";
+            pieEl.classList.add("visible");
+            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+            idxFrase = 0;
+            muestrearFrase(frases[0]);
+            clearInterval(timerFrase);
+            timerFrase = setInterval(() => {
+              idxFrase = (idxFrase + 1) % frases.length;
+              muestrearFrase(frases[idxFrase]);
+            }, 3400);
+          };
+
+          escenaEl.addEventListener("pointerdown", (e) => {
+            escenaEl.setPointerCapture(e.pointerId);
+            if (fase !== "universo") {
+              presionando = true;
+              fase = "cargando";
+              progEl.classList.add("activo");
+            } else {
+              arrastrando = true;
+              prevX = e.clientX;
+              prevY = e.clientY;
+            }
+          });
+
+          escenaEl.addEventListener("pointermove", (e) => {
+            if (!arrastrando || fase !== "universo") return;
+            rotY += (e.clientX - prevX) * 0.012;
+            rotX += (e.clientY - prevY) * 0.012;
+            prevX = e.clientX;
+            prevY = e.clientY;
+          });
+
+          const soltar = () => {
+            presionando = false;
+            arrastrando = false;
+            if (fase === "cargando" && carga < 1) {
+              fase = "espera";
+              carga = 0;
+              barraEl.style.width = "0%";
+              progEl.classList.remove("activo");
+            }
+          };
+          escenaEl.addEventListener("pointerup", soltar);
+          escenaEl.addEventListener("pointercancel", soltar);
+
+          btnReset.addEventListener("click", () => {
+            clearInterval(timerFrase);
+            fase = "espera";
+            carga = 0;
+            rotX = 0;
+            rotY = 0;
+            puntos = [];
+            barraEl.style.width = "0%";
+            progEl.classList.remove("activo");
+            avisoEl.textContent = "Mantén presionado para crear tu universo";
+            pieEl.classList.remove("visible");
+          });
+
+          const loop = () => {
+            ctx.fillStyle = "#05040c";
+            ctx.fillRect(0, 0, W, H);
+
+            const cosY = Math.cos(rotY * 0.5);
+            const sinY = Math.sin(rotY * 0.5);
+
+            for (const s of estrellas) {
+              const rx = s.x * cosY - s.z * sinY;
+              const rz = s.x * sinY + s.z * cosY + 18;
+              const scale = 14 / Math.max(2, rz);
+              const sx = W / 2 + rx * scale * 5.5;
+              const sy = H / 2 + s.y * scale * 5.5;
+              ctx.fillStyle = "rgba(255,255,255,0.85)";
+              ctx.fillRect(sx, sy, Math.max(1, scale * 1.3), Math.max(1, scale * 1.3));
+            }
+
+            if (fase !== "universo") {
+              if (presionando) {
+                carga = Math.min(1, carga + 0.02);
+                barraEl.style.width = `${Math.round(carga * 100)}%`;
+                if (carga >= 1) activar();
+              }
+              const r = 24 + carga * 44 + (presionando ? Math.sin(performance.now() * 0.03) * 3 : 0);
+              const grad = ctx.createRadialGradient(W / 2, H / 2 - 8, 3, W / 2, H / 2 - 8, r);
+              grad.addColorStop(0, "#ffffff");
+              grad.addColorStop(0.45, "#c084fc");
+              grad.addColorStop(1, "rgba(109,40,217,0)");
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(W / 2, H / 2 - 8, r, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              for (const p of planetas) {
+                const px = W / 2 + p.x * W + Math.sin(rotY) * 16;
+                const py = H / 2 + p.y * H + Math.sin(rotX) * 10;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.anillo) {
+                  ctx.strokeStyle = "rgba(255,255,255,0.5)";
+                  ctx.lineWidth = 1.6;
+                  ctx.beginPath();
+                  ctx.ellipse(px, py, p.r * 1.85, p.r * 0.45, -0.3, 0, Math.PI * 2);
+                  ctx.stroke();
+                }
+              }
+
+              ctx.fillStyle = "#f5f3ff";
+              for (const pt of puntos) {
+                pt.x += (pt.tx - pt.x) * 0.1;
+                pt.y += (pt.ty - pt.y) * 0.1;
+                pt.z += (pt.tz - pt.z) * 0.1;
+                const persp = 110 / (110 + pt.z + Math.sin(rotY) * 24);
+                const sx = W / 2 + pt.x * persp;
+                const sy = H / 2 + pt.y * persp + Math.sin(rotX) * 12;
+                ctx.fillRect(sx, sy, 2.5, 2.5);
+              }
+            }
+
+            requestAnimationFrame(loop);
+          };
+          loop();
+        };
+
+        cargarThreeDesdeEspejos()
           .then(iniciarEscena3D)
           .catch(() => {
-            avisoEl.textContent = "No se pudo cargar Three.js (revisa tu conexión)";
+            iniciarRespaldo3D();
           });
       }
 
