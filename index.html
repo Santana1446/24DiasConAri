@@ -714,7 +714,6 @@
       font-size: 0.98rem;
       text-align: center;
       color: #e4dbff;
-      max-width: 100%;
       line-height: 1.35;
     }
 
@@ -722,8 +721,7 @@
       position: relative;
       width: 100%;
       max-width: 340px;
-      aspect-ratio: 4 / 3;
-      min-height: 240px;
+      height: 260px;
       border-radius: 14px;
       overflow: hidden;
       background: #05040c;
@@ -736,6 +734,12 @@
       cursor: grabbing;
     }
 
+    .universo-escena canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     .universo-hud {
       position: absolute;
       inset: 0;
@@ -744,8 +748,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 14px;
-      gap: 8px;
+      padding: 12px;
       text-align: center;
     }
 
@@ -753,8 +756,29 @@
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(237, 233, 254, 0.9);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      color: rgba(237, 233, 254, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .universo-progreso {
+      width: 68%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .universo-progreso.activo {
+      opacity: 1;
+    }
+
+    .universo-progreso-barra {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #f472b6);
     }
 
     .universo-pie {
@@ -3405,8 +3429,8 @@
         loop();
       }
 
-// Extra: Universo 3D interactivo (disparador: "universo")
-      if (/universo/i.test(textoCompleto)) {
+// Extra: Universo 3D interactivo (disparador en Sheets: "Hoy decidí crearte tu propio universo")
+      if (/universo/i.test(String(textoCompleto || ""))) {
         const limpiarDisparador = (nodoRaiz) => {
           if (!nodoRaiz) return;
           const walker = document.createTreeWalker(nodoRaiz, NodeFilter.SHOW_TEXT);
@@ -3431,7 +3455,10 @@
         wrap.innerHTML = `
           <div class="universo-titulo">Hoy decidí crearte tu propio universo</div>
           <div class="universo-escena" id="escenaUniverso">
-            <div class="universo-hud" id="hudUniverso">
+            <div class="universo-hud">
+              <div class="universo-progreso" id="progresoUniverso">
+                <div class="universo-progreso-barra" id="barraUniverso"></div>
+              </div>
               <div class="universo-aviso" id="avisoUniverso">Mantén presionado para crear tu universo</div>
             </div>
           </div>
@@ -3444,6 +3471,8 @@
 
         const escenaEl = wrap.querySelector("#escenaUniverso");
         const avisoEl = wrap.querySelector("#avisoUniverso");
+        const progEl = wrap.querySelector("#progresoUniverso");
+        const barraEl = wrap.querySelector("#barraUniverso");
         const pieEl = wrap.querySelector("#pieUniverso");
         const btnReset = wrap.querySelector("#btnResetUniverso");
 
@@ -3453,32 +3482,32 @@
             const s = document.createElement("script");
             s.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
             s.onload = () => resolve(window.THREE);
-            s.onerror = reject;
+            s.onerror = () => reject(new Error("No cargó Three.js"));
             document.head.appendChild(s);
           });
 
-        cargarThree().then((THREE) => {
-          const w = escenaEl.clientWidth || 340;
-          const h = escenaEl.clientHeight || 255;
+        const iniciarEscena3D = (THREE) => {
+          const w = Math.max(escenaEl.clientWidth || 320, 260);
+          const h = Math.max(escenaEl.clientHeight || 260, 220);
 
           const scene = new THREE.Scene();
           const camera = new THREE.PerspectiveCamera(55, w / h, 0.1, 200);
           camera.position.set(0, 0, 18);
 
           const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-          renderer.setSize(w, h);
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
           escenaEl.prepend(renderer.domElement);
 
-          const grupoMundo = new THREE.Group();
-          scene.add(grupoMundo);
+          const grupo = new THREE.Group();
+          scene.add(grupo);
 
-          // Campo de estrellas 3D
+          // Estrellas 3D
           const starCount = 1400;
           const starPos = new Float32Array(starCount * 3);
           for (let i = 0; i < starCount; i++) {
             starPos[i * 3] = (Math.random() - 0.5) * 90;
-            starPos[i * 3 + 1] = (Math.random() - 0.5) * 70;
+            starPos[i * 3 + 1] = (Math.random() - 0.5) * 65;
             starPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
           }
           const starGeo = new THREE.BufferGeometry();
@@ -3487,47 +3516,52 @@
             starGeo,
             new THREE.PointsMaterial({ color: 0xf5f3ff, size: 0.24, transparent: true, opacity: 0.9 })
           );
-          grupoMundo.add(estrellas);
+          grupo.add(estrellas);
 
           // Planetas 3D con anillos
-          const crearPlaneta = (radio, color, pos, conAnillo) => {
+          const crearPlaneta = (r, color, pos, anillo) => {
             const g = new THREE.Group();
-            const mesh = new THREE.Mesh(
-              new THREE.SphereGeometry(radio, 24, 24),
+            const esfera = new THREE.Mesh(
+              new THREE.SphereGeometry(r, 24, 24),
               new THREE.MeshBasicMaterial({ color })
             );
-            g.add(mesh);
-            if (conAnillo) {
+            g.add(esfera);
+            if (anillo) {
               const ring = new THREE.Mesh(
-                new THREE.RingGeometry(radio * 1.45, radio * 2.2, 32),
-                new THREE.MeshBasicMaterial({ color: 0xe9d5ff, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+                new THREE.RingGeometry(r * 1.45, r * 2.15, 36),
+                new THREE.MeshBasicMaterial({
+                  color: 0xe9d5ff,
+                  side: THREE.DoubleSide,
+                  transparent: true,
+                  opacity: 0.55
+                })
               );
               ring.rotation.x = Math.PI * 0.38;
               g.add(ring);
             }
             g.position.set(...pos);
-            grupoMundo.add(g);
+            grupo.add(g);
             return g;
           };
 
           const planetas = [
-            crearPlaneta(1.15, 0xc084fc, [-8.5, 4.2, -10], true),
-            crearPlaneta(1.5, 0xfb7185, [9.5, 3.6, -14], false),
-            crearPlaneta(0.85, 0x38bdf8, [7.8, -4.6, -8], true)
+            crearPlaneta(1.1, 0xc084fc, [-8.2, 4.1, -10], true),
+            crearPlaneta(1.45, 0xfb7185, [8.8, 3.2, -13], false),
+            crearPlaneta(0.85, 0x38bdf8, [7.2, -4.4, -8], true)
           ];
 
-          // Núcleo de carga (Big Bang)
+          // Núcleo central (Big Bang)
           const nucleo = new THREE.Mesh(
-            new THREE.SphereGeometry(1.3, 32, 32),
+            new THREE.SphereGeometry(1.35, 32, 32),
             new THREE.MeshBasicMaterial({ color: 0xd8b4fe })
           );
           scene.add(nucleo);
 
-          // Partículas 3D de texto (auto-escaladas para caber centradas)
-          const maxParticulas = 1800;
-          const posActual = new Float32Array(maxParticulas * 3);
-          const posDestino = new Float32Array(maxParticulas * 3);
-          for (let i = 0; i < maxParticulas * 3; i++) {
+          // Partículas 3D para las frases (siempre centradas y auto-escaladas)
+          const maxPts = 1800;
+          const posActual = new Float32Array(maxPts * 3);
+          const posDestino = new Float32Array(maxPts * 3);
+          for (let i = 0; i < maxPts * 3; i++) {
             posActual[i] = (Math.random() - 0.5) * 4;
             posDestino[i] = posActual[i];
           }
@@ -3535,42 +3569,44 @@
           txtGeo.setAttribute("position", new THREE.BufferAttribute(posActual, 3));
           const txtPuntos = new THREE.Points(
             txtGeo,
-            new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.95 })
+            new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.96 })
           );
           txtPuntos.visible = false;
-          grupoMundo.add(txtPuntos);
+          grupo.add(txtPuntos);
 
-          const muestrearTexto3D = (frase) => {
+          const muestrearTexto = (frase) => {
             const c = document.createElement("canvas");
             c.width = 512;
             c.height = 180;
-            const ctx2 = c.getContext("2d");
-            let fontSize = 96;
-            ctx2.font = `700 ${fontSize}px Georgia, serif`;
-            while (ctx2.measureText(frase).width > 450 && fontSize > 32) {
-              fontSize -= 4;
-              ctx2.font = `700 ${fontSize}px Georgia, serif`;
-            }
-            ctx2.fillStyle = "#fff";
-            ctx2.textAlign = "center";
-            ctx2.textBaseline = "middle";
-            ctx2.fillText(frase, c.width / 2, c.height / 2);
+            const ctx = c.getContext("2d");
 
-            const data = ctx2.getImageData(0, 0, c.width, c.height).data;
+            let fontSize = 96;
+            ctx.font = `700 ${fontSize}px Georgia, serif`;
+            while (ctx.measureText(frase).width > 430 && fontSize > 28) {
+              fontSize -= 4;
+              ctx.font = `700 ${fontSize}px Georgia, serif`;
+            }
+
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(frase, c.width / 2, c.height / 2);
+
+            const data = ctx.getImageData(0, 0, c.width, c.height).data;
             const coords = [];
             for (let y = 0; y < c.height; y += 4) {
               for (let x = 0; x < c.width; x += 4) {
                 if (data[(y * c.width + x) * 4 + 3] > 140) {
                   coords.push([
-                    ((x - c.width / 2) / c.width) * 14.5,
-                    -((y - c.height / 2) / c.height) * 5.2,
-                    (Math.random() - 0.5) * 0.6
+                    ((x - c.width / 2) / c.width) * 14.2,
+                    -((y - c.height / 2) / c.height) * 5.0,
+                    (Math.random() - 0.5) * 0.45
                   ]);
                 }
               }
             }
 
-            for (let i = 0; i < maxParticulas; i++) {
+            for (let i = 0; i < maxPts; i++) {
               const target = coords[i % Math.max(coords.length, 1)] || [0, 0, 0];
               posDestino[i * 3] = target[0];
               posDestino[i * 3 + 1] = target[1];
@@ -3578,30 +3614,33 @@
             }
           };
 
+          const frases = ["Sabes...", "Eres", "Mi Universo Entero"];
+          let idxFrase = 0;
+          let timerFrase = null;
           let fase = "espera"; // "espera" | "cargando" | "universo"
           let carga = 0;
           let presionando = false;
           let arrastrando = false;
           let prevX = 0;
           let prevY = 0;
-          let idxFrase = 0;
-          let timerFrase = null;
-          const frases = ["Sabes...", "Tu Eres", "Mi Universo Entero"];
 
-          const activar = () => {
+          const activarUniverso = () => {
             fase = "universo";
             presionando = false;
             nucleo.visible = false;
             txtPuntos.visible = true;
+            progEl.classList.remove("activo");
             avisoEl.textContent = "Arrastra para girar el universo 3D";
             pieEl.classList.add("visible");
+            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+
             idxFrase = 0;
-            muestrearTexto3D(frases[0]);
+            muestrearTexto(frases[0]);
             clearInterval(timerFrase);
             timerFrase = setInterval(() => {
               idxFrase = (idxFrase + 1) % frases.length;
-              muestrearTexto3D(frases[idxFrase]);
-            }, 3600);
+              muestrearTexto(frases[idxFrase]);
+            }, 3400);
           };
 
           escenaEl.addEventListener("pointerdown", (e) => {
@@ -3609,6 +3648,7 @@
             if (fase !== "universo") {
               presionando = true;
               fase = "cargando";
+              progEl.classList.add("activo");
             } else {
               arrastrando = true;
               prevX = e.clientX;
@@ -3618,8 +3658,8 @@
 
           escenaEl.addEventListener("pointermove", (e) => {
             if (!arrastrando || fase !== "universo") return;
-            grupoMundo.rotation.y += (e.clientX - prevX) * 0.012;
-            grupoMundo.rotation.x += (e.clientY - prevY) * 0.012;
+            grupo.rotation.y += (e.clientX - prevX) * 0.012;
+            grupo.rotation.x += (e.clientY - prevY) * 0.012;
             prevX = e.clientX;
             prevY = e.clientY;
           });
@@ -3630,6 +3670,8 @@
             if (fase === "cargando" && carga < 1) {
               fase = "espera";
               carga = 0;
+              barraEl.style.width = "0%";
+              progEl.classList.remove("activo");
             }
           };
           escenaEl.addEventListener("pointerup", soltar);
@@ -3639,7 +3681,9 @@
             clearInterval(timerFrase);
             fase = "espera";
             carga = 0;
-            grupoMundo.rotation.set(0, 0, 0);
+            barraEl.style.width = "0%";
+            progEl.classList.remove("activo");
+            grupo.rotation.set(0, 0, 0);
             txtPuntos.visible = false;
             nucleo.visible = true;
             avisoEl.textContent = "Mantén presionado para crear tu universo";
@@ -3650,7 +3694,8 @@
             if (fase !== "universo") {
               if (presionando) {
                 carga = Math.min(1, carga + 0.02);
-                if (carga >= 1) activar();
+                barraEl.style.width = `${Math.round(carga * 100)}%`;
+                if (carga >= 1) activarUniverso();
               }
               const s = 1 + carga * 1.9 + (presionando ? Math.sin(performance.now() * 0.03) * 0.12 : 0);
               nucleo.scale.setScalar(s);
@@ -3660,17 +3705,22 @@
                 p.rotation.y += 0.006 + i * 0.002;
               });
               const attr = txtGeo.attributes.position;
-              for (let i = 0; i < maxParticulas * 3; i++) {
-                attr.array[i] += (posDestino[i] - attr.array[i]) * 0.06;
+              for (let i = 0; i < maxPts * 3; i++) {
+                attr.array[i] += (posDestino[i] - attr.array[i]) * 0.07;
               }
               attr.needsUpdate = true;
             }
-
             renderer.render(scene, camera);
             requestAnimationFrame(animar);
           };
           animar();
-        });
+        };
+
+        cargarThree()
+          .then(iniciarEscena3D)
+          .catch(() => {
+            avisoEl.textContent = "No se pudo cargar Three.js (revisa tu conexión)";
+          });
       }
 
 // Extra: Rasca 4x4 (máx. 3 caras, reintentar si no gana, confeti + envío a hoja)
