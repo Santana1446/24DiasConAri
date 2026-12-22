@@ -3515,13 +3515,51 @@
             intentar();
           });
 
+        const crearTexturaPlaneta = (base, franja, acento) => {
+          const c = document.createElement("canvas");
+          c.width = 256;
+          c.height = 128;
+          const ctx = c.getContext("2d");
+
+          const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+          grad.addColorStop(0, base);
+          grad.addColorStop(0.5, franja);
+          grad.addColorStop(1, base);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, c.width, c.height);
+
+          for (let i = 0; i < 14; i++) {
+            const y = (i / 14) * c.height;
+            const h = 4 + Math.random() * 10;
+            ctx.fillStyle = i % 2 === 0 ? acento : "rgba(255,255,255,0.12)";
+            ctx.globalAlpha = 0.28;
+            ctx.fillRect(0, y, c.width, h);
+          }
+
+          ctx.globalAlpha = 0.22;
+          for (let i = 0; i < 24; i++) {
+            ctx.fillStyle = "#090414";
+            ctx.beginPath();
+            ctx.arc(
+              Math.random() * c.width,
+              Math.random() * c.height,
+              2 + Math.random() * 8,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          return c;
+        };
+
         const iniciarEscena3D = (THREE) => {
           const w = Math.max(escenaEl.clientWidth || 320, 260);
           const h = Math.max(escenaEl.clientHeight || 260, 220);
 
           const scene = new THREE.Scene();
-          const camera = new THREE.PerspectiveCamera(55, w / h, 0.1, 200);
-          camera.position.set(0, 0, 18);
+          const camera = new THREE.PerspectiveCamera(55, w / h, 0.1, 300);
+          camera.position.set(0, 0, 20);
 
           const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3531,121 +3569,149 @@
           const grupo = new THREE.Group();
           scene.add(grupo);
 
-          // Estrellas 3D
-          const starCount = 1400;
+          // Esfera 3D de estrellas en 360° (sin lado vacío)
+          const starCount = 2400;
           const starPos = new Float32Array(starCount * 3);
+          const starCol = new Float32Array(starCount * 3);
+          const paletaEstrellas = [
+            new THREE.Color("#ffffff"),
+            new THREE.Color("#e9d5ff"),
+            new THREE.Color("#fbcfe8"),
+            new THREE.Color("#bae6fd")
+          ];
+
           for (let i = 0; i < starCount; i++) {
-            starPos[i * 3] = (Math.random() - 0.5) * 90;
-            starPos[i * 3 + 1] = (Math.random() - 0.5) * 65;
-            starPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2.0 * Math.PI;
+            const phi = Math.acos(2.0 * v - 1.0);
+            const radio = 24 + Math.random() * 58;
+
+            starPos[i * 3] = radio * Math.sin(phi) * Math.cos(theta);
+            starPos[i * 3 + 1] = radio * Math.cos(phi);
+            starPos[i * 3 + 2] = radio * Math.sin(phi) * Math.sin(theta);
+
+            const col = paletaEstrellas[i % paletaEstrellas.length];
+            starCol[i * 3] = col.r;
+            starCol[i * 3 + 1] = col.g;
+            starCol[i * 3 + 2] = col.b;
           }
+
           const starGeo = new THREE.BufferGeometry();
           starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+          starGeo.setAttribute("color", new THREE.BufferAttribute(starCol, 3));
           const estrellas = new THREE.Points(
             starGeo,
-            new THREE.PointsMaterial({ color: 0xf5f3ff, size: 0.24, transparent: true, opacity: 0.9 })
+            new THREE.PointsMaterial({
+              size: 0.34,
+              vertexColors: true,
+              transparent: true,
+              opacity: 0.95
+            })
           );
           grupo.add(estrellas);
 
-          // Planetas 3D con anillos
-          const crearPlaneta = (r, color, pos, anillo) => {
+          // Planetas detallados con lunas y anillos en distintas direcciones 3D
+          const configsPlanetas = [
+            { r: 1.35, base: "#7e22ce", franja: "#c084fc", acento: "#f5d0fe", pos: [-10.5, 4.8, -11], anillo: true, rotRing: 0.55, luna: true },
+            { r: 1.75, base: "#be123c", franja: "#fb7185", acento: "#fde68a", pos: [11.2, 3.8, -14], anillo: false, rotRing: 0, luna: true },
+            { r: 1.05, base: "#0369a1", franja: "#38bdf8", acento: "#e0f2fe", pos: [9.4, -5.2, -9], anillo: true, rotRing: -0.45, luna: false },
+            { r: 0.95, base: "#b45309", franja: "#fbbf24", acento: "#fef3c7", pos: [-11.8, -5.6, 8], anillo: true, rotRing: 0.8, luna: false },
+            { r: 1.2, base: "#0f766e", franja: "#2dd4bf", acento: "#ccfbf1", pos: [0.5, 10.5, -16], anillo: false, rotRing: 0, luna: true },
+            { r: 0.82, base: "#6d28d9", franja: "#a78bfa", acento: "#f472b6", pos: [-2.5, -10.2, 11], anillo: false, rotRing: 0, luna: false }
+          ];
+
+          const planetas = configsPlanetas.map((cfg, idx) => {
             const g = new THREE.Group();
+            const tex = new THREE.CanvasTexture(crearTexturaPlaneta(cfg.base, cfg.franja, cfg.acento));
             const esfera = new THREE.Mesh(
-              new THREE.SphereGeometry(r, 24, 24),
-              new THREE.MeshBasicMaterial({ color })
+              new THREE.SphereGeometry(cfg.r, 32, 32),
+              new THREE.MeshBasicMaterial({ map: tex })
             );
             g.add(esfera);
-            if (anillo) {
+
+            // Halo atmosférico suave
+            const halo = new THREE.Mesh(
+              new THREE.SphereGeometry(cfg.r * 1.12, 24, 24),
+              new THREE.MeshBasicMaterial({
+                color: cfg.franja,
+                transparent: true,
+                opacity: 0.16,
+                side: THREE.BackSide
+              })
+            );
+            g.add(halo);
+
+            if (cfg.anillo) {
               const ring = new THREE.Mesh(
-                new THREE.RingGeometry(r * 1.45, r * 2.15, 36),
+                new THREE.RingGeometry(cfg.r * 1.42, cfg.r * 2.25, 48),
                 new THREE.MeshBasicMaterial({
-                  color: 0xe9d5ff,
+                  color: cfg.acento,
                   side: THREE.DoubleSide,
                   transparent: true,
-                  opacity: 0.55
+                  opacity: 0.52
                 })
               );
-              ring.rotation.x = Math.PI * 0.38;
+              ring.rotation.x = Math.PI * 0.42;
+              ring.rotation.y = cfg.rotRing;
               g.add(ring);
             }
-            g.position.set(...pos);
-            grupo.add(g);
-            return g;
-          };
 
-          const planetas = [
-            crearPlaneta(1.1, 0xc084fc, [-8.2, 4.1, -10], true),
-            crearPlaneta(1.45, 0xfb7185, [8.8, 3.2, -13], false),
-            crearPlaneta(0.85, 0x38bdf8, [7.2, -4.4, -8], true)
-          ];
+            let luna = null;
+            if (cfg.luna) {
+              luna = new THREE.Mesh(
+                new THREE.SphereGeometry(cfg.r * 0.24, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+              );
+              luna.position.set(cfg.r * 2.6, 0.3, 0);
+              g.add(luna);
+            }
+
+            g.position.set(...cfg.pos);
+            grupo.add(g);
+            return { g, luna, fase: idx * 1.3, radioOrbita: cfg.r * 2.6 };
+          });
 
           // Núcleo central (Big Bang)
           const nucleo = new THREE.Mesh(
-            new THREE.SphereGeometry(1.35, 32, 32),
-            new THREE.MeshBasicMaterial({ color: 0xd8b4fe })
+            new THREE.SphereGeometry(1.45, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0xe9d5ff })
           );
           scene.add(nucleo);
 
-          // Partículas 3D para las frases (siempre centradas y auto-escaladas)
-          const maxPts = 1800;
-          const posActual = new Float32Array(maxPts * 3);
-          const posDestino = new Float32Array(maxPts * 3);
-          for (let i = 0; i < maxPts * 3; i++) {
-            posActual[i] = (Math.random() - 0.5) * 4;
-            posDestino[i] = posActual[i];
-          }
-          const txtGeo = new THREE.BufferGeometry();
-          txtGeo.setAttribute("position", new THREE.BufferAttribute(posActual, 3));
-          const txtPuntos = new THREE.Points(
-            txtGeo,
-            new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.96 })
-          );
-          txtPuntos.visible = false;
-          grupo.add(txtPuntos);
-
-          const muestrearTexto = (frase) => {
+          // Texto nítido en plano 3D centrado (siempre legible y sin deformar)
+          const crearSpriteTexto = (frase) => {
             const c = document.createElement("canvas");
-            c.width = 512;
-            c.height = 180;
+            c.width = 1024;
+            c.height = 320;
             const ctx = c.getContext("2d");
 
-            let fontSize = 96;
+            let fontSize = 156;
             ctx.font = `700 ${fontSize}px Georgia, serif`;
-            while (ctx.measureText(frase).width > 430 && fontSize > 28) {
-              fontSize -= 4;
+            while (ctx.measureText(frase).width > 900 && fontSize > 56) {
+              fontSize -= 6;
               ctx.font = `700 ${fontSize}px Georgia, serif`;
             }
 
-            ctx.fillStyle = "#fff";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
+            ctx.shadowColor = "rgba(192, 132, 252, 0.95)";
+            ctx.shadowBlur = 28;
+            ctx.fillStyle = "#ffffff";
             ctx.fillText(frase, c.width / 2, c.height / 2);
 
-            const data = ctx.getImageData(0, 0, c.width, c.height).data;
-            const coords = [];
-            for (let y = 0; y < c.height; y += 4) {
-              for (let x = 0; x < c.width; x += 4) {
-                if (data[(y * c.width + x) * 4 + 3] > 140) {
-                  coords.push([
-                    ((x - c.width / 2) / c.width) * 14.2,
-                    -((y - c.height / 2) / c.height) * 5.0,
-                    (Math.random() - 0.5) * 0.45
-                  ]);
-                }
-              }
-            }
-
-            for (let i = 0; i < maxPts; i++) {
-              const target = coords[i % Math.max(coords.length, 1)] || [0, 0, 0];
-              posDestino[i * 3] = target[0];
-              posDestino[i * 3 + 1] = target[1];
-              posDestino[i * 3 + 2] = target[2];
-            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(13.5, 4.2, 1);
+            return sprite;
           };
 
           const frases = ["Te quiero", "Mucho", "Preciosa"];
           let idxFrase = 0;
           let timerFrase = null;
+          let spriteActual = null;
           let fase = "espera";
           let carga = 0;
           let presionando = false;
@@ -3653,22 +3719,31 @@
           let prevX = 0;
           let prevY = 0;
 
+          const mostrarFrase = (frase) => {
+            if (spriteActual) {
+              grupo.remove(spriteActual);
+              spriteActual.material.map.dispose();
+              spriteActual.material.dispose();
+            }
+            spriteActual = crearSpriteTexto(frase);
+            grupo.add(spriteActual);
+          };
+
           const activarUniverso = () => {
             fase = "universo";
             presionando = false;
             nucleo.visible = false;
-            txtPuntos.visible = true;
             progEl.classList.remove("activo");
             avisoEl.textContent = "Arrastra para girar el universo 3D";
             pieEl.classList.add("visible");
             if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
 
             idxFrase = 0;
-            muestrearTexto(frases[0]);
+            mostrarFrase(frases[0]);
             clearInterval(timerFrase);
             timerFrase = setInterval(() => {
               idxFrase = (idxFrase + 1) % frases.length;
-              muestrearTexto(frases[idxFrase]);
+              mostrarFrase(frases[idxFrase]);
             }, 3400);
           };
 
@@ -3688,7 +3763,10 @@
           escenaEl.addEventListener("pointermove", (e) => {
             if (!arrastrando || fase !== "universo") return;
             grupo.rotation.y += (e.clientX - prevX) * 0.012;
-            grupo.rotation.x += (e.clientY - prevY) * 0.012;
+            grupo.rotation.x = Math.max(
+              -1.1,
+              Math.min(1.1, grupo.rotation.x + (e.clientY - prevY) * 0.012)
+            );
             prevX = e.clientX;
             prevY = e.clientY;
           });
@@ -3708,12 +3786,15 @@
 
           btnReset.addEventListener("click", () => {
             clearInterval(timerFrase);
+            if (spriteActual) {
+              grupo.remove(spriteActual);
+              spriteActual = null;
+            }
             fase = "espera";
             carga = 0;
             barraEl.style.width = "0%";
             progEl.classList.remove("activo");
             grupo.rotation.set(0, 0, 0);
-            txtPuntos.visible = false;
             nucleo.visible = true;
             avisoEl.textContent = "Mantén presionado para crear tu universo";
             pieEl.classList.remove("visible");
@@ -3729,15 +3810,15 @@
               const s = 1 + carga * 1.9 + (presionando ? Math.sin(performance.now() * 0.03) * 0.12 : 0);
               nucleo.scale.setScalar(s);
             } else {
-              estrellas.rotation.y += 0.0008;
+              estrellas.rotation.y += 0.0007;
               planetas.forEach((p, i) => {
-                p.rotation.y += 0.006 + i * 0.002;
+                p.g.rotation.y += 0.006 + i * 0.0015;
+                if (p.luna) {
+                  p.fase += 0.022;
+                  p.luna.position.x = Math.cos(p.fase) * p.radioOrbita;
+                  p.luna.position.z = Math.sin(p.fase) * p.radioOrbita;
+                }
               });
-              const attr = txtGeo.attributes.position;
-              for (let i = 0; i < maxPts * 3; i++) {
-                attr.array[i] += (posDestino[i] - attr.array[i]) * 0.07;
-              }
-              attr.needsUpdate = true;
             }
             renderer.render(scene, camera);
             requestAnimationFrame(animar);
@@ -3760,19 +3841,30 @@
           const ctx = canvas.getContext("2d");
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          const estrellas = Array.from({ length: 240 }, () => ({
-            x: (Math.random() - 0.5) * 32,
-            y: (Math.random() - 0.5) * 24,
-            z: Math.random() * 28 + 2
-          }));
+          // Estrellas distribuidas en esfera 3D completa (360°)
+          const estrellas = Array.from({ length: 420 }, () => {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * Math.PI * 2;
+            const phi = Math.acos(2 * v - 1);
+            const r = 14 + Math.random() * 28;
+            return {
+              x: r * Math.sin(phi) * Math.cos(theta),
+              y: r * Math.cos(phi),
+              z: r * Math.sin(phi) * Math.sin(theta),
+              size: 0.9 + Math.random() * 1.4
+            };
+          });
 
           const planetas = [
-            { x: -0.34, y: -0.22, r: 15, color: "#c084fc", anillo: true },
-            { x: 0.36, y: -0.18, r: 19, color: "#fb7185", anillo: false },
-            { x: 0.31, y: 0.25, r: 11, color: "#38bdf8", anillo: true }
+            { bx: -0.34, by: -0.24, r: 15, c1: "#c084fc", c2: "#581c87", anillo: true, luna: true },
+            { bx: 0.36, by: -0.2, r: 18, c1: "#fb7185", c2: "#881337", anillo: false, luna: true },
+            { bx: 0.31, by: 0.26, r: 12, c1: "#38bdf8", c2: "#0c4a6e", anillo: true, luna: false },
+            { bx: -0.35, by: 0.27, r: 10, c1: "#fbbf24", c2: "#78350f", anillo: true, luna: false },
+            { bx: 0.0, by: -0.36, r: 11, c1: "#2dd4bf", c2: "#134e4a", anillo: false, luna: true }
           ];
 
-          const frases = ["Te quiero", "Mucho", "Preciosa"];
+          const frases = ["Sabes...", "Eres", "Mi universo Entero"];
           let idxFrase = 0;
           let timerFrase = null;
           let fase = "espera";
@@ -3783,43 +3875,7 @@
           let prevY = 0;
           let rotY = 0;
           let rotX = 0;
-          let puntos = [];
-
-          const muestrearFrase = (frase) => {
-            const off = document.createElement("canvas");
-            off.width = 512;
-            off.height = 180;
-            const octx = off.getContext("2d");
-            let fontSize = 96;
-            octx.font = `700 ${fontSize}px Georgia, serif`;
-            while (octx.measureText(frase).width > 430 && fontSize > 28) {
-              fontSize -= 4;
-              octx.font = `700 ${fontSize}px Georgia, serif`;
-            }
-            octx.fillStyle = "#fff";
-            octx.textAlign = "center";
-            octx.textBaseline = "middle";
-            octx.fillText(frase, off.width / 2, off.height / 2);
-
-            const data = octx.getImageData(0, 0, off.width, off.height).data;
-            const coords = [];
-            for (let y = 0; y < off.height; y += 5) {
-              for (let x = 0; x < off.width; x += 5) {
-                if (data[(y * off.width + x) * 4 + 3] > 140) {
-                  coords.push({
-                    tx: ((x - off.width / 2) / off.width) * (W * 0.78),
-                    ty: ((y - off.height / 2) / off.height) * (H * 0.44),
-                    tz: (Math.random() - 0.5) * 44
-                  });
-                }
-              }
-            }
-
-            puntos = coords.map((c, i) => {
-              const prev = puntos[i] || { x: 0, y: 0, z: 0 };
-              return { x: prev.x, y: prev.y, z: prev.z, tx: c.tx, ty: c.ty, tz: c.tz };
-            });
-          };
+          let tLuna = 0;
 
           const activar = () => {
             fase = "universo";
@@ -3829,11 +3885,9 @@
             pieEl.classList.add("visible");
             if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
             idxFrase = 0;
-            muestrearFrase(frases[0]);
             clearInterval(timerFrase);
             timerFrase = setInterval(() => {
               idxFrase = (idxFrase + 1) % frases.length;
-              muestrearFrase(frases[idxFrase]);
             }, 3400);
           };
 
@@ -3853,7 +3907,7 @@
           escenaEl.addEventListener("pointermove", (e) => {
             if (!arrastrando || fase !== "universo") return;
             rotY += (e.clientX - prevX) * 0.012;
-            rotX += (e.clientY - prevY) * 0.012;
+            rotX = Math.max(-1.1, Math.min(1.1, rotX + (e.clientY - prevY) * 0.012));
             prevX = e.clientX;
             prevY = e.clientY;
           });
@@ -3877,7 +3931,6 @@
             carga = 0;
             rotX = 0;
             rotY = 0;
-            puntos = [];
             barraEl.style.width = "0%";
             progEl.classList.remove("activo");
             avisoEl.textContent = "Mantén presionado para crear tu universo";
@@ -3888,17 +3941,24 @@
             ctx.fillStyle = "#05040c";
             ctx.fillRect(0, 0, W, H);
 
-            const cosY = Math.cos(rotY * 0.5);
-            const sinY = Math.sin(rotY * 0.5);
+            tLuna += 0.03;
+            const cosY = Math.cos(rotY);
+            const sinY = Math.sin(rotY);
+            const cosX = Math.cos(rotX);
+            const sinX = Math.sin(rotX);
 
+            // Estrellas 360°
             for (const s of estrellas) {
-              const rx = s.x * cosY - s.z * sinY;
-              const rz = s.x * sinY + s.z * cosY + 18;
-              const scale = 14 / Math.max(2, rz);
-              const sx = W / 2 + rx * scale * 5.5;
-              const sy = H / 2 + s.y * scale * 5.5;
-              ctx.fillStyle = "rgba(255,255,255,0.85)";
-              ctx.fillRect(sx, sy, Math.max(1, scale * 1.3), Math.max(1, scale * 1.3));
+              const x1 = s.x * cosY - s.z * sinY;
+              const z1 = s.x * sinY + s.z * cosY;
+              const y2 = s.y * cosX - z1 * sinX;
+              const z2 = s.y * sinX + z1 * cosX + 34;
+              if (z2 <= 2) continue;
+              const scale = 28 / z2;
+              const sx = W / 2 + x1 * scale * 4.2;
+              const sy = H / 2 + y2 * scale * 4.2;
+              ctx.fillStyle = `rgba(255,255,255,${Math.min(1, scale * 0.75).toFixed(2)})`;
+              ctx.fillRect(sx, sy, s.size * scale * 0.65, s.size * scale * 0.65);
             }
 
             if (fase !== "universo") {
@@ -3917,32 +3977,49 @@
               ctx.arc(W / 2, H / 2 - 8, r, 0, Math.PI * 2);
               ctx.fill();
             } else {
-              for (const p of planetas) {
-                const px = W / 2 + p.x * W + Math.sin(rotY) * 16;
-                const py = H / 2 + p.y * H + Math.sin(rotX) * 10;
-                ctx.fillStyle = p.color;
+              for (const [i, p] of planetas.entries()) {
+                const px = W / 2 + p.bx * W + sinY * 18;
+                const py = H / 2 + p.by * H + sinX * 12;
+
+                const grad = ctx.createRadialGradient(px - p.r * 0.35, py - p.r * 0.35, p.r * 0.1, px, py, p.r);
+                grad.addColorStop(0, "#ffffff");
+                grad.addColorStop(0.25, p.c1);
+                grad.addColorStop(1, p.c2);
+
+                ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.arc(px, py, p.r, 0, Math.PI * 2);
                 ctx.fill();
+
                 if (p.anillo) {
-                  ctx.strokeStyle = "rgba(255,255,255,0.5)";
-                  ctx.lineWidth = 1.6;
+                  ctx.strokeStyle = "rgba(245,235,255,0.58)";
+                  ctx.lineWidth = 1.8;
                   ctx.beginPath();
-                  ctx.ellipse(px, py, p.r * 1.85, p.r * 0.45, -0.3, 0, Math.PI * 2);
+                  ctx.ellipse(px, py, p.r * 1.9, p.r * 0.45, -0.35 + sinY * 0.2, 0, Math.PI * 2);
                   ctx.stroke();
+                }
+
+                if (p.luna) {
+                  const lx = px + Math.cos(tLuna + i) * (p.r * 2.3);
+                  const ly = py + Math.sin(tLuna + i) * (p.r * 0.7);
+                  ctx.fillStyle = "#f8fafc";
+                  ctx.beginPath();
+                  ctx.arc(lx, ly, Math.max(2.2, p.r * 0.22), 0, Math.PI * 2);
+                  ctx.fill();
                 }
               }
 
-              ctx.fillStyle = "#f5f3ff";
-              for (const pt of puntos) {
-                pt.x += (pt.tx - pt.x) * 0.1;
-                pt.y += (pt.ty - pt.y) * 0.1;
-                pt.z += (pt.tz - pt.z) * 0.1;
-                const persp = 110 / (110 + pt.z + Math.sin(rotY) * 24);
-                const sx = W / 2 + pt.x * persp;
-                const sy = H / 2 + pt.y * persp + Math.sin(rotX) * 12;
-                ctx.fillRect(sx, sy, 2.5, 2.5);
-              }
+              // Mensaje centrado y nítido
+              const frase = frases[idxFrase];
+              ctx.save();
+              ctx.font = "700 34px Georgia, serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.shadowColor = "rgba(192, 132, 252, 0.9)";
+              ctx.shadowBlur = 16;
+              ctx.fillStyle = "#ffffff";
+              ctx.fillText(frase, W / 2, H / 2 - 4);
+              ctx.restore();
             }
 
             requestAnimationFrame(loop);
