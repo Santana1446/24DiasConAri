@@ -691,48 +691,27 @@
 }
 
 /*girasoles crecientes*/
-.contenedor-girasoles {
-      position: relative;
-      width: 100%;
-      box-sizing: border-box;
-      margin: 10px auto 4px;
-      border-radius: 18px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 25%, #1c1936, #06050d 82%);
-      border: 1.5px solid rgba(250, 204, 21, 0.35);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-      min-height: 430px;
-      max-height: 76dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 12px;
-      transition: background 1.8s ease, border-color 1.8s ease, box-shadow 1.8s ease;
-    }
-
-    .contenedor-girasoles.ambiente-oscuro {
-      background: #030308;
-      border-color: rgba(250, 204, 21, 0.12);
-      box-shadow: 0 0 45px rgba(250, 204, 21, 0.14);
-    }
-
-    /* Velo que oscurece toda la pantalla del celular gradualmente */
-    .velo-noche-girasoles {
+.velo-noche-girasoles {
       position: fixed;
       inset: 0;
-      background: rgba(2, 2, 7, 0.92);
+      background: rgba(2, 2, 8, 0.92);
       opacity: 0;
       pointer-events: none;
-      z-index: 998;
-      transition: opacity 2.6s ease;
+      z-index: 900;
+      transition: opacity 2.4s ease;
     }
 
     .velo-noche-girasoles.activo {
       opacity: 1;
     }
 
-    /* Desvanece el cuadro del modal gradualmente para dejar solo estrellas, texto y girasoles */
-    .modal-sin-cuadro {
+    .modal-sin-cuadro,
+    .modal-sin-cuadro .modal-contenido,
+    .modal-sin-cuadro .tarjeta,
+    .modal-sin-cuadro .card,
+    .modal-sin-cuadro .dia-modal {
+      position: relative;
+      z-index: 950 !important;
       background: transparent !important;
       border-color: transparent !important;
       box-shadow: none !important;
@@ -749,22 +728,53 @@
       transition: opacity 1.8s ease;
     }
 
+    .contenedor-girasoles {
+      position: relative;
+      z-index: 960;
+      isolation: isolate;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 8px auto 4px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 65%, rgba(250, 204, 21, 0.14), #05050d 78%);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      min-height: 430px;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      gap: 10px;
+      transition: background 1.8s ease, border-color 1.8s ease, box-shadow 1.8s ease;
+    }
+
+    .contenedor-girasoles.ambiente-oscuro {
+      background: radial-gradient(circle at 50% 70%, rgba(250, 204, 21, 0.18), #030308 82%);
+      border-color: rgba(250, 204, 21, 0.22);
+      box-shadow: 0 0 45px rgba(250, 204, 21, 0.18);
+    }
+
     .girasoles-carta {
       position: relative;
-      z-index: 2;
+      z-index: 5;
       width: 100%;
-      max-height: 36%;
+      box-sizing: border-box;
+      min-height: 92px;
+      max-height: 42%;
       overflow-y: auto;
       padding: 12px 14px;
       border-radius: 14px;
-      background: rgba(18, 14, 34, 0.78);
-      border: 1px solid rgba(253, 224, 71, 0.25);
-      color: #fef9e7;
+      background: rgba(8, 7, 16, 0.76);
+      border: 1px solid rgba(253, 224, 71, 0.28);
+      color: #fffbeb;
       font-family: Georgia, serif;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       line-height: 1.55;
       white-space: pre-wrap;
       text-align: left;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
       transition: background 2.2s ease, border-color 2.2s ease, box-shadow 2.2s ease;
     }
 
@@ -772,7 +782,6 @@
       background: transparent;
       border-color: transparent;
       box-shadow: none;
-      text-shadow: 0 0 14px rgba(254, 240, 138, 0.25);
     }
 
     .girasoles-cursor {
@@ -792,7 +801,7 @@
 
     .girasoles-escena {
       position: relative;
-      z-index: 2;
+      z-index: 4;
       width: 100%;
       height: 255px;
       flex-shrink: 0;
@@ -3544,7 +3553,7 @@
         loop();
       }
 
-// Extra: Día 23 - Girasoles (sin depender de variables externas que puedan fallar)
+// Extra: Día 23 - Girasoles que crecen, brillan, oscurecen el fondo y se balancean
       const textoModalDOM =
         cuerpo.closest(".modal, .modal-contenido, .tarjeta, .card, .dia-modal, [data-modal]")?.textContent || "";
       const fuenteTexto = `${typeof textoCompleto !== "undefined" ? textoCompleto : ""} ${textoModalDOM}`;
@@ -3563,18 +3572,28 @@
               datosDia["texto_girasoles"] ??
               datosDia.texto_flores ??
               datosDia["texto_flores"] ??
-              "Recuerdo cuando hablamos de por qué los girasoles nos parecen más bonitos que las rosas: siempre miran al sol, guardan un patrón perfecto en su centro y transmiten una luz cálida que alegra el día. Un girasol me sigue pareciendo más hermoso que 100 rosas."
+              ""
           ).trim();
 
           const modalRaiz =
             cuerpo.closest(".modal, .modal-contenido, .tarjeta, .card, .dia-modal, [data-modal]") ||
             cuerpo.parentElement;
 
-          // Asegura que el contenedor del modal no aplaste ni recorte el contenido
           if (modalRaiz) {
+            const walker = document.createTreeWalker(modalRaiz, NodeFilter.SHOW_TEXT);
+            let nodo;
+            while ((nodo = walker.nextNode())) {
+              if (/campo\s+de\s+girasoles\s+para\s+ti/i.test(nodo.nodeValue)) {
+                nodo.nodeValue = nodo.nodeValue
+                  .replace(/un\s+campo\s+de\s+girasoles\s+para\s+ti/gi, "")
+                  .replace(/\s{2,}/g, " ")
+                  .trim();
+              }
+            }
             modalRaiz.style.maxHeight = "90dvh";
             modalRaiz.style.overflowY = "auto";
           }
+
           cuerpo.style.display = "block";
           cuerpo.style.minHeight = "420px";
           cuerpo.style.overflow = "visible";
@@ -3632,6 +3651,7 @@
           let tiempo = 0;
           let idxLetra = 0;
           let rafId = null;
+          let timerEscribir = null;
 
           requestAnimationFrame(() => {
             velo.classList.add("activo");
@@ -3639,16 +3659,36 @@
             if (modalRaiz) modalRaiz.classList.add("modal-sin-cuadro");
           });
 
-          const timerEscribir = setInterval(() => {
-            if (idxLetra < textoEspecial.length) {
-              textoEl.textContent += textoEspecial.charAt(idxLetra);
-              idxLetra += 1;
-              cartaEl.scrollTop = cartaEl.scrollHeight;
-            } else {
-              clearInterval(timerEscribir);
-              cursorEl.style.display = "none";
+          if (!textoEspecial) {
+            cartaEl.style.display = "none";
+          } else {
+            textoEl.textContent = "";
+            timerEscribir = setInterval(() => {
+              if (idxLetra < textoEspecial.length) {
+                textoEl.textContent += textoEspecial.charAt(idxLetra);
+                idxLetra += 1;
+                cartaEl.scrollTop = cartaEl.scrollHeight;
+              } else {
+                clearInterval(timerEscribir);
+                cursorEl.style.display = "none";
+              }
+            }, 38);
+          }
+
+          const dibujarSemillas = (radioCentro) => {
+            const totalSemillas = 42;
+            const anguloDorado = Math.PI * (3 - Math.sqrt(5));
+            ctx.fillStyle = "#fde68a";
+            for (let i = 1; i <= totalSemillas; i++) {
+              const r = Math.sqrt(i / totalSemillas) * (radioCentro * 0.86);
+              const theta = i * anguloDorado;
+              const sx = Math.cos(theta) * r;
+              const sy = Math.sin(theta) * r;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 1.35, 0, Math.PI * 2);
+              ctx.fill();
             }
-          }, 42);
+          };
 
           const dibujarGirasol = (g, pFlor, glow, sway) => {
             const pTallo = Math.min(1, pFlor * 1.35);
@@ -3657,7 +3697,7 @@
             const curTopX = g.baseX + (g.ctrlX - g.baseX) * pTallo + sway;
 
             ctx.save();
-            ctx.strokeStyle = "#3f8f3b";
+            ctx.strokeStyle = "#4ade80";
             ctx.lineWidth = 5.5;
             ctx.lineCap = "round";
             ctx.beginPath();
@@ -3667,52 +3707,59 @@
 
             if (pTallo > 0.35) {
               const hScale = Math.min(1, (pTallo - 0.35) / 0.65);
-              const dibujarHoja = (lado) => {
+              for (const lado of [-1, 1]) {
                 ctx.save();
                 ctx.translate(g.baseX + (curTopX - g.baseX) * 0.55, (g.baseY + curY) * 0.58);
                 ctx.rotate(lado * (0.65 + sway * 0.012));
                 ctx.scale(hScale, hScale);
-                ctx.fillStyle = "#4ca645";
+                ctx.fillStyle = "#22c55e";
                 ctx.beginPath();
                 ctx.ellipse(lado * 18, 0, 18, 7.5, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
-              };
-              dibujarHoja(-1);
-              dibujarHoja(1);
+              }
             }
 
-            if (pFlor > 0.55) {
-              const fScale = ((pFlor - 0.55) / 0.45) * (1 + glow * 0.14);
+            if (pFlor > 0.5) {
+              const fScale = ((pFlor - 0.5) / 0.5) * (1 + glow * 0.12);
               ctx.save();
               ctx.translate(curTopX, curY);
               ctx.rotate(sway * 0.02);
               ctx.scale(fScale, fScale);
 
-              ctx.shadowColor = `rgba(250, 204, 21, ${(0.25 + glow * 0.7).toFixed(2)})`;
-              ctx.shadowBlur = 10 + glow * 24;
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              const halo = ctx.createRadialGradient(0, 0, g.radioFlor * 0.2, 0, 0, g.radioFlor * 2.1);
+              halo.addColorStop(0, `rgba(250, 204, 21, ${(0.35 + glow * 0.45).toFixed(2)})`);
+              halo.addColorStop(0.55, `rgba(245, 158, 11, ${(0.14 + glow * 0.2).toFixed(2)})`);
+              halo.addColorStop(1, "rgba(245, 158, 11, 0)");
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(0, 0, g.radioFlor * 2.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
 
               const petalos = 16;
               for (let i = 0; i < petalos; i++) {
-                const ang = (i / petalos) * Math.PI * 2;
                 ctx.save();
-                ctx.rotate(ang);
-                ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#f59e0b";
+                ctx.rotate((i / petalos) * Math.PI * 2);
+                ctx.fillStyle = i % 2 === 0 ? "#fde047" : "#f59e0b";
                 ctx.beginPath();
                 ctx.ellipse(0, -g.radioFlor * 0.78, g.radioFlor * 0.24, g.radioFlor * 0.56, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
               }
 
-              ctx.shadowBlur = 0;
-              const gradCentro = ctx.createRadialGradient(-4, -4, 2, 0, 0, g.radioFlor * 0.52);
-              gradCentro.addColorStop(0, "#78350f");
-              gradCentro.addColorStop(1, "#3b1808");
+              const radioCentro = g.radioFlor * 0.52;
+              const gradCentro = ctx.createRadialGradient(-4, -4, 2, 0, 0, radioCentro);
+              gradCentro.addColorStop(0, "#92400e");
+              gradCentro.addColorStop(1, "#451a03");
               ctx.fillStyle = gradCentro;
               ctx.beginPath();
-              ctx.arc(0, 0, g.radioFlor * 0.52, 0, Math.PI * 2);
+              ctx.arc(0, 0, radioCentro, 0, Math.PI * 2);
               ctx.fill();
 
+              dibujarSemillas(radioCentro);
               ctx.restore();
             }
             ctx.restore();
