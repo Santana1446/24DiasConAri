@@ -690,6 +690,121 @@
   100% { transform: translateY(-14px) translateX(-10px) scale(1.3); opacity: 0; }
 }
 
+/*girasoles crecientes*/
+.contenedor-girasoles {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 10px auto 4px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #1c1936, #06050d 82%);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      min-height: 430px;
+      max-height: 76dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      transition: background 1.8s ease, border-color 1.8s ease, box-shadow 1.8s ease;
+    }
+
+    .contenedor-girasoles.ambiente-oscuro {
+      background: #030308;
+      border-color: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 45px rgba(250, 204, 21, 0.14);
+    }
+
+    /* Velo que oscurece toda la pantalla del celular gradualmente */
+    .velo-noche-girasoles {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 2, 7, 0.92);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 998;
+      transition: opacity 2.6s ease;
+    }
+
+    .velo-noche-girasoles.activo {
+      opacity: 1;
+    }
+
+    /* Desvanece el cuadro del modal gradualmente para dejar solo estrellas, texto y girasoles */
+    .modal-sin-cuadro {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      transition: background 2.2s ease, border-color 2.2s ease, box-shadow 2.2s ease;
+    }
+
+    .modal-sin-cuadro .modal-header,
+    .modal-sin-cuadro .tarjeta-header,
+    .modal-sin-cuadro h1,
+    .modal-sin-cuadro h2,
+    .modal-sin-cuadro .subtitulo {
+      opacity: 0;
+      transition: opacity 1.8s ease;
+    }
+
+    .girasoles-carta {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-height: 36%;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(18, 14, 34, 0.78);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      color: #fef9e7;
+      font-family: Georgia, serif;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      text-align: left;
+      transition: background 2.2s ease, border-color 2.2s ease, box-shadow 2.2s ease;
+    }
+
+    .contenedor-girasoles.ambiente-oscuro .girasoles-carta {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      text-shadow: 0 0 14px rgba(254, 240, 138, 0.25);
+    }
+
+    .girasoles-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #facc15;
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: parpadeoCursor 0.85s infinite;
+    }
+
+    @keyframes parpadeoCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .girasoles-escena {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 255px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .girasoles-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
 /*Mi Universo*/
 .contenedor-universo {
       width: 100%;
@@ -3427,6 +3542,222 @@
           if (fase !== "abierto") rafId = requestAnimationFrame(loop);
         };
         loop();
+      }
+
+// Extra: Día 23 - Girasoles que crecen, brillan, oscurecen el fondo y se balancean
+      if (/girasoles?|flores/i.test(String(textoCompleto || ""))) {
+        const textoEspecial = String(
+          info?.texto_girasoles ??
+            info?.["texto_girasoles"] ??
+            info?.texto_flores ??
+            info?.["texto_flores"] ??
+            "Cada día contigo florece algo que no sabía que existía.\nHoy te traje girasoles para que nunca te falte luz."
+        ).trim();
+
+        const modalRaiz =
+          cuerpo.closest(".modal, .modal-contenido, .tarjeta, .card, .dia-modal, [data-modal]") ||
+          cuerpo.parentElement;
+
+        // Limpia el disparador visible sin borrar el contenedor
+        if (modalRaiz) {
+          const walker = document.createTreeWalker(modalRaiz, NodeFilter.SHOW_TEXT);
+          let nodo;
+          while ((nodo = walker.nextNode())) {
+            if (/girasoles|campo\s+de\s+girasoles/i.test(nodo.nodeValue)) {
+              nodo.nodeValue = nodo.nodeValue
+                .replace(/un\s+campo\s+de\s+girasoles\s+para\s+ti/gi, "")
+                .replace(/\s{2,}/g, " ")
+                .trim();
+            }
+          }
+        }
+
+        // Velo nocturno global (se limpia al cerrar el modal si existe)
+        let velo = document.getElementById("veloNocheGirasoles");
+        if (!velo) {
+          velo = document.createElement("div");
+          velo.id = "veloNocheGirasoles";
+          velo.className = "velo-noche-girasoles";
+          document.body.appendChild(velo);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.className = "contenedor-girasoles";
+        wrap.innerHTML = `
+          <div class="girasoles-carta" id="cartaGirasoles">
+            <span id="textoGirasoles"></span><span class="girasoles-cursor" id="cursorGirasoles"></span>
+          </div>
+          <div class="girasoles-escena">
+            <canvas class="girasoles-canvas" id="canvasGirasoles"></canvas>
+          </div>
+        `;
+        cuerpo.appendChild(wrap);
+
+        const textoEl = wrap.querySelector("#textoGirasoles");
+        const cursorEl = wrap.querySelector("#cursorGirasoles");
+        const cartaEl = wrap.querySelector("#cartaGirasoles");
+        const canvas = wrap.querySelector("#canvasGirasoles");
+        const ctx = canvas.getContext("2d");
+
+        const W = 340;
+        const H = 255;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const estrellas = Array.from({ length: 95 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * (H * 0.78),
+          r: Math.random() * 1.4 + 0.35,
+          fase: Math.random() * Math.PI * 2,
+          vel: Math.random() * 0.03 + 0.015
+        }));
+
+        const girasoles = [
+          { baseX: W * 0.5, baseY: H - 10, ctrlX: W * 0.5, topY: 56, radioFlor: 34, delay: 0.0, faseSway: 0.0 },
+          { baseX: W * 0.5, baseY: H - 10, ctrlX: W * 0.25, topY: 98, radioFlor: 27, delay: 0.22, faseSway: 1.4 },
+          { baseX: W * 0.5, baseY: H - 10, ctrlX: W * 0.75, topY: 94, radioFlor: 28, delay: 0.35, faseSway: 2.7 }
+        ];
+
+        let progreso = 0; // 0 -> 1 crecimiento y floración
+        let brillo = 0; // 0 -> 1 resplandor dorado
+        let tiempo = 0;
+        let idxLetra = 0;
+        let rafId = null;
+
+        // Oscurecimiento gradual y desvanecimiento del cuadro del modal
+        requestAnimationFrame(() => {
+          velo.classList.add("activo");
+          wrap.classList.add("ambiente-oscuro");
+          if (modalRaiz) modalRaiz.classList.add("modal-sin-cuadro");
+        });
+
+        const timerEscribir = setInterval(() => {
+          if (idxLetra < textoEspecial.length) {
+            textoEl.textContent += textoEspecial.charAt(idxLetra);
+            idxLetra += 1;
+            cartaEl.scrollTop = cartaEl.scrollHeight;
+          } else {
+            clearInterval(timerEscribir);
+            cursorEl.style.display = "none";
+          }
+        }, 42);
+
+        const dibujarGirasol = (g, pFlor, glow, sway) => {
+          const pTallo = Math.min(1, pFlor * 1.35);
+          const curY = g.baseY - (g.baseY - g.topY) * pTallo;
+          const curCtrlX = g.baseX + (g.ctrlX - g.baseX) * pTallo + sway * 0.55;
+          const curTopX = g.baseX + (g.ctrlX - g.baseX) * pTallo + sway;
+
+          ctx.save();
+          // Tallo
+          ctx.strokeStyle = "#3f8f3b";
+          ctx.lineWidth = 5.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(g.baseX, g.baseY);
+          ctx.quadraticCurveTo(curCtrlX, (g.baseY + curY) * 0.5, curTopX, curY);
+          ctx.stroke();
+
+          // Hojas
+          if (pTallo > 0.35) {
+            const hScale = Math.min(1, (pTallo - 0.35) / 0.65);
+            const dibujarHoja = (lado) => {
+              ctx.save();
+              ctx.translate(g.baseX + (curTopX - g.baseX) * 0.55, (g.baseY + curY) * 0.58);
+              ctx.rotate(lado * (0.65 + sway * 0.012));
+              ctx.scale(hScale, hScale);
+              ctx.fillStyle = "#4ca645";
+              ctx.beginPath();
+              ctx.ellipse(lado * 18, 0, 18, 7.5, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            };
+            dibujarHoja(-1);
+            dibujarHoja(1);
+          }
+
+          // Cabeza del girasol + brillo dorado progresivo
+          if (pFlor > 0.55) {
+            const fScale = ((pFlor - 0.55) / 0.45) * (1 + glow * 0.14);
+            ctx.save();
+            ctx.translate(curTopX, curY);
+            ctx.rotate(sway * 0.02);
+            ctx.scale(fScale, fScale);
+
+            ctx.shadowColor = `rgba(250, 204, 21, ${(0.25 + glow * 0.7).toFixed(2)})`;
+            ctx.shadowBlur = 10 + glow * 24;
+
+            const petalos = 16;
+            for (let i = 0; i < petalos; i++) {
+              const ang = (i / petalos) * Math.PI * 2;
+              ctx.save();
+              ctx.rotate(ang);
+              ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#f59e0b";
+              ctx.beginPath();
+              ctx.ellipse(0, -g.radioFlor * 0.78, g.radioFlor * 0.24, g.radioFlor * 0.56, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Centro marrón con semillas
+            ctx.shadowBlur = 0;
+            const gradCentro = ctx.createRadialGradient(-4, -4, 2, 0, 0, g.radioFlor * 0.52);
+            gradCentro.addColorStop(0, "#78350f");
+            gradCentro.addColorStop(1, "#3b1808");
+            ctx.fillStyle = gradCentro;
+            ctx.beginPath();
+            ctx.arc(0, 0, g.radioFlor * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+          ctx.restore();
+        };
+
+        const loop = () => {
+          tiempo += 0.032;
+          ctx.clearRect(0, 0, W, H);
+
+          // Estrellas que aparecen con el oscurecimiento
+          const alphaEstrellas = Math.min(0.95, 0.2 + progreso * 0.75);
+          for (const s of estrellas) {
+            s.fase += s.vel;
+            const parpadeo = 0.55 + Math.sin(s.fase) * 0.45;
+            ctx.fillStyle = `rgba(255, 250, 224, ${(alphaEstrellas * parpadeo).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          progreso = Math.min(1, progreso + 0.0055);
+          brillo = Math.min(1, brillo + 0.0045) * (0.86 + Math.sin(tiempo * 1.6) * 0.14);
+
+          for (const g of girasoles) {
+            const pLocal = Math.max(0, Math.min(1, (progreso - g.delay) / (1 - g.delay)));
+            // Balanceo leve continuo al terminar de crecer (y sutil mientras sube)
+            const amplitud = pLocal >= 1 ? 6.5 : 2.2;
+            const sway = Math.sin(tiempo * 1.45 + g.faseSway) * amplitud * Math.min(1, pLocal * 1.5);
+            dibujarGirasol(g, pLocal, brillo, sway);
+          }
+
+          rafId = requestAnimationFrame(loop);
+        };
+        loop();
+
+        // Limpieza al cerrar el modal (si tu app usa un botón de cerrar)
+        const btnCerrar = modalRaiz?.querySelector(".cerrar, .close, [data-close]");
+        btnCerrar?.addEventListener(
+          "click",
+          () => {
+            clearInterval(timerEscribir);
+            cancelAnimationFrame(rafId);
+            velo.classList.remove("activo");
+            modalRaiz?.classList.remove("modal-sin-cuadro");
+          },
+          { once: true }
+        );
       }
 
 // Extra: Universo 3D interactivo (disparador en Sheets: "Hoy decidí crearte tu propio universo")
