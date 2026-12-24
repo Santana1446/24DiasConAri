@@ -989,120 +989,6 @@
       line-height: 1.5;
     }
 
-    /* Contenedor a pantalla completa que centra siempre la escena */
-    .wrapper-girasoles-fixed {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      box-sizing: border-box;
-      pointer-events: auto;
-    }
-
-    .contenedor-girasoles {
-      position: relative;
-      isolation: isolate;
-      width: 100%;
-      max-width: 370px;
-      max-height: 88dvh;
-      margin: 0 auto;
-      box-sizing: border-box;
-      border-radius: 18px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 68%, rgba(255, 214, 10, 0.24), #05050d 78%);
-      border: 1.5px solid rgba(255, 214, 10, 0.45);
-      box-shadow: 0 0 42px rgba(255, 200, 20, 0.28);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 12px 10px;
-      gap: 10px;
-      transition: background 1.8s ease, border-color 1.8s ease, box-shadow 1.8s ease;
-    }
-
-    .contenedor-girasoles.ambiente-oscuro {
-      background: radial-gradient(circle at 50% 70%, rgba(255, 214, 10, 0.26), rgba(3, 3, 8, 0.96) 82%);
-      border-color: rgba(255, 214, 10, 0.22);
-      box-shadow: 0 0 55px rgba(255, 204, 21, 0.28);
-    }
-
-    .girasoles-cerrar {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      z-index: 20;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 214, 10, 0.45);
-      background: rgba(10, 9, 20, 0.72);
-      color: #fef08a;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .girasoles-carta {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      box-sizing: border-box;
-      min-height: 84px;
-      max-height: 40dvh;
-      overflow-y: auto;
-      padding: 12px 14px;
-      padding-right: 36px;
-      border-radius: 14px;
-      background: rgba(10, 9, 20, 0.82);
-      border: 1px solid rgba(255, 224, 71, 0.35);
-      color: #fffef5;
-      font-family: Georgia, serif;
-      font-size: 0.96rem;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      text-align: left;
-      text-shadow: 0 0 14px rgba(255, 214, 10, 0.55);
-      transition: background 2s ease, border-color 2s ease;
-    }
-
-    .contenedor-girasoles.ambiente-oscuro .girasoles-carta {
-      background: rgba(5, 5, 12, 0.45);
-      border-color: rgba(255, 224, 71, 0.18);
-    }
-
-    .girasoles-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1em;
-      background: #ffd60a;
-      margin-left: 2px;
-      vertical-align: -2px;
-      animation: parpadeoCursor 0.85s infinite;
-    }
-
-    @keyframes parpadeoCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .girasoles-escena {
-      position: relative;
-      z-index: 8;
-      width: 100%;
-      height: 260px;
-      flex-shrink: 0;
-    }
-
-    .girasoles-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 0 14px rgba(255, 214, 10, 0.45));
-    }
-
 /*Mi Universo*/
 .contenedor-universo {
       width: 100%;
@@ -4101,7 +3987,7 @@
         }
       }
 
-// Extra: Día 24 - Clave neutra, carrusel 3D real, contador, carta, palabras al tocar y promesa 2027
+// Extra: Día 24 - Clave neutra, carrusel 3D real, contador, carta, palabras al tocar, promesa 2027 y audio en bucle
       const datosDia24 = typeof info !== "undefined" && info ? info : {};
       const textoDia24 = `${typeof textoCompleto !== "undefined" ? textoCompleto : ""} ${cuerpo?.textContent || ""}`;
       const esDia24 =
@@ -4109,6 +3995,12 @@
         /d[íi]a\s*24|final|sorpresa\s*final/i.test(textoDia24);
 
       if (esDia24) {
+        if (window.__audioDia24) {
+          try {
+            window.__audioDia24.pause();
+            window.__audioDia24.currentTime = 0;
+          } catch (_) {}
+        }
         document.getElementById("overlayDia24")?.remove();
 
         const leerCol = (claves, fallback = "") => {
@@ -4141,6 +4033,7 @@
           "Preciosa|Mi Reina|Mi niña|Te amo"
         );
         const promesa2027 = leerCol(["promesa_2027", "promesa_final_dia24", "cierre_dia24"], "");
+        const audioUrl = leerCol(["audio_dia24", "musica_dia24", "audio"], "");
 
         const fotos = fotosRaw
           .split(/[\n|,]+/)
@@ -4151,6 +4044,33 @@
           .split("|")
           .map((f) => f.trim())
           .filter(Boolean);
+
+        // Audio de fondo silencioso en UI y en bucle
+        let audioFondo = null;
+        let desbloquearAudioAlToque = null;
+        if (audioUrl) {
+          audioFondo = new Audio(audioUrl);
+          audioFondo.loop = true;
+          audioFondo.preload = "auto";
+          audioFondo.volume = 0.55;
+          window.__audioDia24 = audioFondo;
+
+          const intentarReproducir = () => {
+            if (!audioFondo) return;
+            audioFondo
+              .play()
+              .then(() => {
+                if (desbloquearAudioAlToque) {
+                  document.removeEventListener("pointerdown", desbloquearAudioAlToque, true);
+                }
+              })
+              .catch(() => {});
+          };
+
+          desbloquearAudioAlToque = () => intentarReproducir();
+          document.addEventListener("pointerdown", desbloquearAudioAlToque, true);
+          intentarReproducir();
+        }
 
         const overlay = document.createElement("div");
         overlay.id = "overlayDia24";
@@ -4200,7 +4120,7 @@
                 <span id="textoCartaDia24"></span>
               </div>
 
-              <div class="dia24-hint-toque">Toca cualquier parte de la pantalla para soltar cada uno de tus nombres ✨</div>
+              <div class="dia24-hint-toque">Toca cualquier parte de la pantalla para soltar palabras ✨</div>
 
               <div class="dia24-promesa-box" id="cajaPromesa2027">
                 <span class="dia24-promesa-label">Promesa 2027</span>
@@ -4211,7 +4131,6 @@
         `;
         document.body.appendChild(overlay);
 
-        // Arranca neutra para que ella recuerde y marque 19 / 09 / 2026
         let diaVal = 1;
         let mesVal = 1;
         let anioVal = 2020;
@@ -4240,16 +4159,16 @@
         let timerCarrete = null;
         let idxFrase = 0;
 
+        let anguloActual = 0;
+        let dragStartX = null;
+        let anguloDragBase = 0;
+        let aplicarRotacion = () => {};
+
         const handlePointerMove = (e) => {
           if (dragStartX === null) return;
           anguloActual = anguloDragBase + (e.clientX - dragStartX) * 0.45;
           aplicarRotacion();
         };
-
-        let anguloActual = 0;
-        let dragStartX = null;
-        let anguloDragBase = 0;
-        let aplicarRotacion = () => {};
 
         const finalizarDrag = () => {
           if (dragStartX === null) return;
@@ -4371,6 +4290,7 @@
         overlay.querySelector("#btnDesbloquearDia24").addEventListener("click", () => {
           const ingresado = `${pad2(diaVal)}${pad2(mesVal)}${anioVal}`;
           if (ingresado === claveCorrecta) {
+            if (audioFondo) audioFondo.play().catch(() => {});
             overlay.querySelector("#errorDia24").textContent = "";
             overlay.querySelector("#bloqueCandadoDia24").style.display = "none";
             overlay.querySelector("#contenidoDia24").classList.add("visible");
@@ -4392,6 +4312,15 @@
           window.removeEventListener("pointermove", handlePointerMove);
           window.removeEventListener("pointerup", finalizarDrag);
           window.removeEventListener("pointercancel", finalizarDrag);
+          if (desbloquearAudioAlToque) {
+            document.removeEventListener("pointerdown", desbloquearAudioAlToque, true);
+          }
+          if (audioFondo) {
+            try {
+              audioFondo.pause();
+              audioFondo.currentTime = 0;
+            } catch (_) {}
+          }
           overlay.remove();
         };
         overlay.querySelector("#cerrarDia24").addEventListener("click", limpiar, { once: true });
