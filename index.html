@@ -721,6 +721,254 @@
       opacity: 0;
       transition: opacity 1.4s ease;
     }
+/*Dia final*/
+.dia24-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: radial-gradient(circle at 50% 15%, #3b1236, #120718 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      color: #fff5fa;
+      font-family: Georgia, serif;
+    }
+
+    .dia24-card {
+      position: relative;
+      width: 100%;
+      max-width: 395px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px 15px 22px;
+      box-sizing: border-box;
+      background: rgba(25, 9, 28, 0.92);
+      border: 1.5px solid rgba(244, 114, 182, 0.45);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dia24-cerrar {
+      position: sticky;
+      top: 0;
+      align-self: flex-end;
+      z-index: 10;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 207, 232, 0.5);
+      background: rgba(49, 14, 46, 0.92);
+      color: #fbcfe8;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .dia24-titulo {
+      text-align: center;
+      font-size: 1.25rem;
+      margin: -24px 0 0;
+      color: #fce7f3;
+    }
+
+    .dia24-pista {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #f9a8d4;
+      margin: 0;
+    }
+
+    .dia24-ruedas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .dia24-rueda {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: 14px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dia24-rueda button {
+      width: 36px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(236, 72, 153, 0.35);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dia24-rueda span {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .dia24-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, #db2777, #f472b6);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .dia24-error {
+      min-height: 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: #fda4af;
+    }
+
+    .dia24-contenido {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dia24-contenido.visible {
+      display: flex;
+    }
+
+    /* Carrusel 3D real en anillo */
+    .dia24-carrete-escena {
+      position: relative;
+      height: 215px;
+      perspective: 950px;
+      perspective-origin: 50% 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 45%, rgba(244, 114, 182, 0.16), rgba(10, 4, 18, 0.85) 75%);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      touch-action: pan-y;
+    }
+
+    .dia24-carrete-anillo {
+      position: relative;
+      width: 120px;
+      height: 158px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dia24-foto-3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Contador en vivo */
+    .dia24-contador {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .dia24-contador div {
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .dia24-contador strong {
+      display: block;
+      font-size: 1.05rem;
+      color: #fbcfe8;
+    }
+
+    .dia24-contador small {
+      font-size: 0.7rem;
+      color: #f9a8d4;
+    }
+
+    /* Carta a máquina */
+    .dia24-carta {
+      background: rgba(14, 5, 18, 0.72);
+      border: 1px solid rgba(251, 207, 232, 0.3);
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .dia24-extras {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dia24-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .dia24-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.38);
+      color: #fce7f3;
+    }
+
+    .dia24-promesa-box {
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.14), rgba(244, 114, 182, 0.12));
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .dia24-promesa-label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+
+    .dia24-promesa {
+      margin: 0;
+      font-style: italic;
+      color: #fef9c3;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
 
     /* Contenedor a pantalla completa que centra siempre la escena */
     .wrapper-girasoles-fixed {
@@ -3832,6 +4080,267 @@
         } catch (err) {
           console.error("Error en girasoles:", err);
         }
+      }
+
+// Extra: Día 24 - Clave 19/09/2026, carrusel 3D real en anillo, contador, carta y promesa 2027
+      const datosDia24 = typeof info !== "undefined" && info ? info : {};
+      const textoDia24 = `${typeof textoCompleto !== "undefined" ? textoCompleto : ""} ${cuerpo?.textContent || ""}`;
+      const esDia24 =
+        /\b24\b/.test(String(datosDia24.dia ?? datosDia24.numero ?? "")) ||
+        /d[íi]a\s*24|final|sorpresa\s*final/i.test(textoDia24);
+
+      if (esDia24) {
+        document.getElementById("overlayDia24")?.remove();
+
+        const leerCol = (claves, fallback = "") => {
+          for (const k of claves) {
+            if (datosDia24[k] != null && String(datosDia24[k]).trim() !== "") {
+              return String(datosDia24[k]).trim();
+            }
+          }
+          return fallback;
+        };
+
+        const claveCorrecta = leerCol(["clave_dia24", "clave", "codigo_dia24"], "19092026").replace(/\D/g, "");
+        const pistaClave = leerCol(["pista_clave_dia24", "pista"], "Pista: el 19 de septiembre de 2026");
+        const fotosRaw = leerCol(["fotos_dia24", "fotos", "galeria_dia24"], "");
+        const cartaTexto = leerCol(["carta_dia24", "escrito_dia24", "texto_final"], "");
+        const fechaInicioRaw = leerCol(["fecha_inicio_contador", "fecha_inicio"], "2026-09-19T00:00:00");
+        const frasesRaw = leerCol(
+          ["frases_flotantes_dia24", "frases_dia24"],
+          "Eres mi sueño|Contigo todo es mejor|Nuestro 24 de diciembre"
+        );
+        const promesa2027 = leerCol(["promesa_2027", "promesa_final_dia24", "cierre_dia24"], "");
+
+        const fotos = fotosRaw
+          .split(/[\n|,]+/)
+          .map((u) => u.trim())
+          .filter(Boolean);
+
+        const frases = frasesRaw
+          .split("|")
+          .map((f) => f.trim())
+          .filter(Boolean);
+
+        const overlay = document.createElement("div");
+        overlay.id = "overlayDia24";
+        overlay.className = "dia24-overlay";
+        overlay.innerHTML = `
+          <div class="dia24-card">
+            <button type="button" class="dia24-cerrar" id="cerrarDia24" aria-label="Cerrar">×</button>
+
+            <div id="bloqueCandadoDia24">
+              <h2 class="dia24-titulo">🔒 Día 24 — Abre nuestro cofre</h2>
+              <p class="dia24-pista">${pistaClave}</p>
+              <div class="dia24-ruedas">
+                <div class="dia24-rueda">
+                  <button type="button" data-dir="1" data-idx="0">▲</button>
+                  <span id="rueda0">19</span>
+                  <button type="button" data-dir="-1" data-idx="0">▼</button>
+                </div>
+                <div class="dia24-rueda">
+                  <button type="button" data-dir="1" data-idx="1">▲</button>
+                  <span id="rueda1">09</span>
+                  <button type="button" data-dir="-1" data-idx="1">▼</button>
+                </div>
+                <div class="dia24-rueda">
+                  <button type="button" data-dir="1" data-idx="2">▲</button>
+                  <span id="rueda2">2026</span>
+                  <button type="button" data-dir="-1" data-idx="2">▼</button>
+                </div>
+              </div>
+              <button type="button" class="dia24-btn" id="btnDesbloquearDia24" style="margin-top:12px;">Desbloquear ✨</button>
+              <div class="dia24-error" id="errorDia24"></div>
+            </div>
+
+            <div class="dia24-contenido" id="contenidoDia24">
+              <h2 class="dia24-titulo">Nuestros Recuerdos</h2>
+              <div class="dia24-carrete-escena" id="escenaCarrete3D">
+                <div class="dia24-carrete-anillo" id="carreteDia24"></div>
+              </div>
+
+              <div class="dia24-contador" id="contadorDia24">
+                <div><strong id="cDias">0</strong><small>Días</small></div>
+                <div><strong id="cHoras">0</strong><small>Horas</small></div>
+                <div><strong id="cMin">0</strong><small>Min</small></div>
+                <div><strong id="cSeg">0</strong><small>Seg</small></div>
+              </div>
+
+              <div class="dia24-carta" id="cartaDia24">
+                <span id="textoCartaDia24"></span>
+              </div>
+
+              <div class="dia24-extras">
+                <div class="dia24-chips" id="chipsDia24"></div>
+                <div class="dia24-promesa-box" id="cajaPromesa2027">
+                  <span class="dia24-promesa-label">Promesa 2027</span>
+                  <p class="dia24-promesa" id="promesaDia24"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+
+        let diaVal = 19;
+        let mesVal = 9;
+        let anioVal = 2026;
+
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const pintarRuedas = () => {
+          overlay.querySelector("#rueda0").textContent = pad2(diaVal);
+          overlay.querySelector("#rueda1").textContent = pad2(mesVal);
+          overlay.querySelector("#rueda2").textContent = String(anioVal);
+        };
+        pintarRuedas();
+
+        overlay.querySelectorAll(".dia24-rueda button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.idx);
+            const dir = Number(btn.dataset.dir);
+            if (idx === 0) diaVal = ((diaVal - 1 + dir + 31) % 31) + 1;
+            if (idx === 1) mesVal = ((mesVal - 1 + dir + 12) % 12) + 1;
+            if (idx === 2) anioVal = Math.max(2020, Math.min(2030, anioVal + dir));
+            pintarRuedas();
+          });
+        });
+
+        let timerContador = null;
+        let timerCarta = null;
+        let timerCarrete = null;
+
+        const iniciarCarrete3D = () => {
+          const escena = overlay.querySelector("#escenaCarrete3D");
+          const anillo = overlay.querySelector("#carreteDia24");
+          if (!fotos.length) {
+            escena.innerHTML = `<div style="padding:16px;font-size:0.85rem;color:#f9a8d4;">Agrega URLs en la columna fotos_dia24 para ver el carrusel 3D.</div>`;
+            return;
+          }
+
+          anillo.innerHTML = "";
+          const total = fotos.length;
+          const pasoAng = 360 / total;
+          const radioZ = Math.max(115, Math.round((120 / 2) / Math.tan(Math.PI / Math.max(total, 3)) + 28));
+
+          fotos.forEach((src, i) => {
+            const img = document.createElement("img");
+            img.src = src;
+            img.className = "dia24-foto-3d";
+            img.alt = `Recuerdo ${i + 1}`;
+            img.style.transform = `rotateY(${i * pasoAng}deg) translateZ(${radioZ}px)`;
+            anillo.appendChild(img);
+          });
+
+          let anguloActual = 0;
+          let dragStartX = null;
+          let anguloDragBase = 0;
+
+          const aplicarRotacion = () => {
+            anillo.style.transform = `translateZ(${-radioZ}px) rotateY(${anguloActual}deg)`;
+          };
+          aplicarRotacion();
+
+          escena.addEventListener("pointerdown", (e) => {
+            dragStartX = e.clientX;
+            anguloDragBase = anguloActual;
+            clearInterval(timerCarrete);
+          });
+
+          window.addEventListener("pointermove", (e) => {
+            if (dragStartX === null) return;
+            anguloActual = anguloDragBase + (e.clientX - dragStartX) * 0.45;
+            aplicarRotacion();
+          });
+
+          const finalizarDrag = () => {
+            if (dragStartX === null) return;
+            dragStartX = null;
+            clearInterval(timerCarrete);
+            timerCarrete = setInterval(() => {
+              anguloActual -= pasoAng;
+              aplicarRotacion();
+            }, 2600);
+          };
+          window.addEventListener("pointerup", finalizarDrag);
+          window.addEventListener("pointercancel", finalizarDrag);
+
+          timerCarrete = setInterval(() => {
+            anguloActual -= pasoAng;
+            aplicarRotacion();
+          }, 2600);
+        };
+
+        const iniciarContador = () => {
+          const inicio = new Date(fechaInicioRaw).getTime();
+          const base = Number.isNaN(inicio) ? new Date("2026-09-19T00:00:00").getTime() : inicio;
+          const tick = () => {
+            const diff = Math.max(0, Date.now() - base);
+            const seg = Math.floor(diff / 1000);
+            overlay.querySelector("#cDias").textContent = Math.floor(seg / 86400);
+            overlay.querySelector("#cHoras").textContent = pad2(Math.floor((seg % 86400) / 3600));
+            overlay.querySelector("#cMin").textContent = pad2(Math.floor((seg % 3600) / 60));
+            overlay.querySelector("#cSeg").textContent = pad2(seg % 60);
+          };
+          tick();
+          timerContador = setInterval(tick, 1000);
+        };
+
+        const iniciarCarta = () => {
+          const cartaEl = overlay.querySelector("#cartaDia24");
+          const out = overlay.querySelector("#textoCartaDia24");
+          if (!cartaTexto) {
+            cartaEl.style.display = "none";
+            return;
+          }
+          let i = 0;
+          out.textContent = "";
+          timerCarta = setInterval(() => {
+            if (i < cartaTexto.length) {
+              out.textContent += cartaTexto.charAt(i++);
+              cartaEl.scrollTop = cartaEl.scrollHeight;
+            } else {
+              clearInterval(timerCarta);
+            }
+          }, 34);
+        };
+
+        const iniciarExtras = () => {
+          const chipsEl = overlay.querySelector("#chipsDia24");
+          chipsEl.innerHTML = frases.map((f) => `<span class="dia24-chip">✦ ${f}</span>`).join("");
+
+          const cajaPromesa = overlay.querySelector("#cajaPromesa2027");
+          const promesaEl = overlay.querySelector("#promesaDia24");
+          if (!promesa2027) {
+            cajaPromesa.style.display = "none";
+          } else {
+            cajaPromesa.style.display = "block";
+            promesaEl.textContent = `“${promesa2027}”`;
+          }
+        };
+
+        overlay.querySelector("#btnDesbloquearDia24").addEventListener("click", () => {
+          const ingresado = `${pad2(diaVal)}${pad2(mesVal)}${anioVal}`;
+          if (ingresado === claveCorrecta) {
+            overlay.querySelector("#errorDia24").textContent = "";
+            overlay.querySelector("#bloqueCandadoDia24").style.display = "none";
+            overlay.querySelector("#contenidoDia24").classList.add("visible");
+            if (navigator.vibrate) navigator.vibrate([70, 35, 110]);
+            iniciarCarrete3D();
+            iniciarContador();
+            iniciarCarta();
+            iniciarExtras();
+          } else {
+            overlay.querySelector("#errorDia24").textContent = "Esa fecha no abre el cofre, intenta de nuevo.";
+          }
+        });
+
+        const limpiar = () => {
+          clearInterval(timerContador);
+          clearInterval(timerCarta);
+          clearInterval(timerCarrete);
+          overlay.remove();
+        };
+        overlay.querySelector("#cerrarDia24").addEventListener("click", limpiar, { once: true });
       }
 
 // Extra: Universo 3D interactivo (disparador en Sheets: "Hoy decidí crearte tu propio universo")
